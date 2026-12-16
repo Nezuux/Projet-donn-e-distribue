@@ -2,7 +2,7 @@ numpy
 matplotlib>=3.4
 pandas
 pyarrow
-pyspark==3.5.1
+pyspark==3.5.8
 delta-spark==3.2.0
 kafka-python-ng
 psycopg[binary]
