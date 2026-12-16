@@ -97,6 +97,7 @@ python src\demonstration_version.py
 ```
 
 Les plans physiques, volumes de shuffle et durées sont consignés dans `benchmarks/experiences_spark.json`. Le salage a été plus lent dans les essais locaux : il ne constitue pas ici un gain démontré.
+Les graphiques du rapport sont générés à partir des résultats enregistrés avec `python src\generer_graphiques.py`.
 
 ## Kubernetes : configuration préparée, non exécutée sur cluster
 

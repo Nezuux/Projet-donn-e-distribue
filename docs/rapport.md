@@ -52,6 +52,8 @@ Machine locale Windows, Intel Core i7-12700H (14 cœurs, 20 processeurs logiques
 | Normal | 0,162 s | 0,371 s | 0,195 s | 0,170 s |
 | Skew | 0,089 s | 0,181 s | 0,121 s | 0,122 s |
 
+![Comparaison des durées Spark batch](graphiques/spark_batch.svg)
+
 Les résultats agrégés et les jointures sont équivalents entre variantes pour les trois jeux. Pour le jeu skew, les octets de shuffle lus médians sont 87 130 pour l'agrégation de référence et 1 668 629 avec salage. Les plans montrent une agrégation partielle puis un `Exchange` pour la référence, contre deux échanges avec salage ; les plans et les durées des tâches sont dans `benchmarks/experiences_spark.json`. Le salage est donc plus lent et plus coûteux ici ; aucun gain n'est établi. Les jeux normal et skew ne diffèrent pas uniquement par le skew, car le générateur consomme l'aléatoire différemment.
 
 ## 5. Streaming et reprise
@@ -67,6 +69,8 @@ Le retard accumulé connu pendant l'arrêt était de 1 401 messages publiés ; l
 La latence mesurée par groupe entre dernière publication et commit Delta s'étend de 407,299 à 781,902 s pour les clics et de 407,300 à 781,923 s pour les paiements ; elle inclut l'arrêt et l'attente de fermeture artificielle. Ce n'est pas une distribution de latence par événement, ni une mesure de performance en régime stable. Le second débit de cet essai a été produit durant l'arrêt.
 
 Un second essai distinct a maintenu Spark actif pendant deux phases de 60 s, séparées de 30 s : 19,98 puis 100 clics uniques/s produits. Les médianes de débit des micro-lots non vides correspondant entièrement à chaque phase sont respectivement de 31,25 puis 161,30 messages/s pour la requête clics, et 31,25 puis 159,35 messages/s pour la requête paiements. Chaque requête lit tous les topics : ces chiffres incluent commandes, paiements et doublons, pas uniquement les clics ; ils ne sont pas additionnables. Les 10 082 messages des deux phases ont été lus par chaque requête. Après fermeture artificielle, 7 200 clics et 720 paiements pour 7 200 ont été vérifiés dans Delta. Deux clics et deux paiements tardifs ont été rejetés. Une première tentative d'envoi tardif a bien publié ses deux messages mais a échoué avant d'écrire son compte rendu à cause d'une division par zéro du chronomètre ; la seconde a réussi après correction. Preuve : `benchmarks/streaming_debits.json`.
+
+![Débits observés lors des deux charges streaming](graphiques/streaming_debits.svg)
 
 Pour cet essai, la latence par groupe dernière publication → commit varie de 24,197 à 64,176 s pour les clics et de 24,222 à 64,143 s pour les paiements. Elle inclut l'attente des fenêtres et leur fermeture artificielle ; ce n'est pas une latence de bout en bout par événement. Deux phases d'une minute ne démontrent pas la stabilité sur une longue durée.
 
