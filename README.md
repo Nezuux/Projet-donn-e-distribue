@@ -1,6 +1,15 @@
 # Real-Time E-Commerce Data Platform
 
-Projet final individuel - données distribuées (M2). Ce dépôt fournit une chaîne batch, streaming, lakehouse et des configurations reproductibles.
+Projet final individuel - données distribuées (M2). Le pipeline batch et un essai streaming ont été exécutés localement. Le projet reste à compléter et à vérifier avant remise.
+
+| Mission | État |
+|---|---|
+| Architecture et stockage | Partiel : bases locales à un nœud, sans preuve de haute disponibilité |
+| Lakehouse et batch | Exécutés à l'échelle 0.1 ; qualité et lecture d'une version antérieure à vérifier |
+| Streaming | Agrégats observés en console ; reprise, latence et résultats Delta à démontrer |
+| Benchmarks | Mesures exploratoires disponibles ; correction du skew, deux volumes et deux débits à comparer |
+| Kubernetes | Configuration préparée ; image testée localement, pas de test sur cluster |
+| Feast | Bonus non réalisé |
 
 ## Contenu
 
@@ -10,7 +19,7 @@ Projet final individuel - données distribuées (M2). Ce dépôt fournit une cha
 - `src/ingest_datastores.py` : chargement Cassandra et CockroachDB, démonstration de rollback.
 - `sql/` : schémas CQL et SQL.
 - `docker-compose.yml` : Cassandra, CockroachDB, Kafka-compatible Redpanda et Spark.
-- `k8s/` : namespace et Job Spark reproductible.
+- `k8s/` : image, namespace, droits et soumission Spark en mode cluster.
 - `docs/rapport.md` : rapport technique à compléter avec les mesures locales.
 - `benchmarks/` : sorties JSON et logs des essais réellement exécutés.
 
@@ -20,6 +29,7 @@ Projet final individuel - données distribuées (M2). Ce dépôt fournit une cha
 - Python 3.10+
 - PySpark 3.5.1
 - Java 17
+- Pour Spark natif sous Windows : `HADOOP_HOME` pointant vers une installation Hadoop compatible contenant `bin\winutils.exe` et, pour le streaming testé ici, `bin\hadoop.dll`. Le test de l'image Docker n'en dépend pas.
 
 ```powershell
 py -m venv .venv
@@ -69,16 +79,38 @@ Le script suivant génère un jeu normal et un jeu skew puis exécute les compar
 
 Les essais doivent être répétés au moins trois fois. Le résultat final doit indiquer le matériel, l'échelle, le nombre de lignes, les temps médians et les limitations observées. Ne pas copier une mesure sans l'avoir produite sur votre machine.
 
-## Kubernetes
+## Kubernetes : configuration préparée, non exécutée sur cluster
 
-Essai local possible avec un cluster kind/minikube :
+L'exemple utilise **kind**, Docker Desktop, `kind` et `kubectl`. Prévoir environ 6 Gio de mémoire disponible dans Docker. Depuis la racine du projet, préparer un dossier partagé et générer un petit jeu :
+
 ```powershell
-kubectl apply -f k8s/spark-namespace.yaml
-kubectl apply -f k8s/spark-batch-job.yaml
-kubectl -n ecommerce get jobs,pods
+New-Item -ItemType Directory -Force data\k8s
+python src\generer_donnees_projet.py --echelle 0.001 --sortie data\k8s\donnees_brutes
 ```
 
-L'image `ecommerce-spark-batch:local` doit être construite ou chargée dans le cluster utilisé. `/opt/data` doit contenir les données générées et être monté via un volume partagé.
+Dans `k8s\kind-config.yaml`, remplacer le chemin `hostPath` par le chemin **absolu** du dossier `data\k8s` créé ci-dessus. Il est monté dans le nœud kind sous `/srv/projet`. Puis :
+
+```powershell
+docker build -f k8s\Dockerfile -t ecommerce-spark-batch:3.5.1 .
+kind create cluster --name ecommerce --config k8s\kind-config.yaml
+kind load docker-image ecommerce-spark-batch:3.5.1 --name ecommerce
+kubectl apply -f k8s\spark-namespace.yaml
+kubectl apply -f k8s\spark-rbac.yaml
+kubectl apply -f k8s\spark-batch-job.yaml
+kubectl -n ecommerce get pods -w
+```
+
+Dans un second terminal, contrôler la soumission puis le résultat du driver :
+
+```powershell
+kubectl -n ecommerce logs job\ecommerce-spark-batch
+kubectl -n ecommerce get pods -l spark-role=driver
+kubectl -n ecommerce logs -l spark-role=driver --tail=100
+```
+
+Le Job soumet l'application en mode `cluster`. Le compte `spark` et ses droits permettent la création du driver et des executors dans le namespace `ecommerce`. Le driver demande deux executors de 1 cœur et 1 Gio chacun. L'image contient le script batch et Delta Lake 3.2.0 ; les données et résultats sont partagés via `hostPath`. Les sorties attendues sont `data\k8s\lakehouse` et `data\k8s\batch.json`. L'utilisateur 185 de l'image doit pouvoir écrire dans le dossier partagé.
+
+**Limites :** l'image a été construite et le traitement exécuté en mode local dans Docker sur un petit jeu, mais aucun cluster Kubernetes n'était configuré pour tester les manifests. Avec kind et `hostPath`, un seul nœud ne prouve ni disponibilité ni tolérance aux pannes ; utiliser un stockage partagé adapté sur plusieurs nœuds. Le succès du Job de soumission ne suffit pas : vérifier aussi le statut et les logs du driver. Pour relancer, créer un nouveau Job après avoir supprimé uniquement le Job de soumission précédent.
 
 ## Panne et reprise
 

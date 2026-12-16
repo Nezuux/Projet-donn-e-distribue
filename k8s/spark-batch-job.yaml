@@ -4,26 +4,58 @@ metadata:
   name: ecommerce-spark-batch
   namespace: ecommerce
 spec:
+  backoffLimit: 0
   template:
     spec:
+      serviceAccountName: spark
       restartPolicy: Never
       containers:
-        - name: spark-batch
-          image: ecommerce-spark-batch:local
+        - name: spark-submit
+          image: ecommerce-spark-batch:3.5.1
           imagePullPolicy: IfNotPresent
-          args: ["python", "/opt/src/lakehouse_batch.py", "--source", "/opt/data/donnees_brutes", "--lakehouse", "/opt/data/lakehouse", "--output", "/opt/data/batch.json"]
+          command: ["/opt/spark/bin/spark-submit"]
+          args:
+            - --master
+            - k8s://https://kubernetes.default.svc:443
+            - --deploy-mode
+            - cluster
+            - --name
+            - ecommerce-batch
+            - --conf
+            - spark.kubernetes.namespace=ecommerce
+            - --conf
+            - spark.kubernetes.container.image=ecommerce-spark-batch:3.5.1
+            - --conf
+            - spark.kubernetes.container.image.pullPolicy=IfNotPresent
+            - --conf
+            - spark.kubernetes.authenticate.driver.serviceAccountName=spark
+            - --conf
+            - spark.executor.instances=2
+            - --conf
+            - spark.executor.cores=1
+            - --conf
+            - spark.executor.memory=1g
+            - --conf
+            - spark.driver.memory=1g
+            - --conf
+            - spark.kubernetes.driver.volumes.hostPath.projet.mount.path=/srv/projet
+            - --conf
+            - spark.kubernetes.driver.volumes.hostPath.projet.options.path=/srv/projet
+            - --conf
+            - spark.kubernetes.executor.volumes.hostPath.projet.mount.path=/srv/projet
+            - --conf
+            - spark.kubernetes.executor.volumes.hostPath.projet.options.path=/srv/projet
+            - local:///opt/app/lakehouse_batch.py
+            - --source
+            - /srv/projet/donnees_brutes
+            - --lakehouse
+            - /srv/projet/lakehouse
+            - --output
+            - /srv/projet/batch.json
           resources:
             requests:
-              cpu: "1"
-              memory: "2Gi"
+              cpu: "250m"
+              memory: "512Mi"
             limits:
-              cpu: "2"
-              memory: "4Gi"
-          volumeMounts:
-            - name: data
-              mountPath: /opt/data
-      volumes:
-        - name: data
-          hostPath:
-            path: /data/ecommerce
-            type: DirectoryOrCreate
+              cpu: "1"
+              memory: "1Gi"

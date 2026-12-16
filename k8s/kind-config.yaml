@@ -1,0 +1,8 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:
+      # Remplacer par le chemin absolu de data\k8s sur la machine hôte.
+      - hostPath: C:\chemin\vers\Projet_final\data\k8s
+        containerPath: /srv/projet
