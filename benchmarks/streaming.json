@@ -1,0 +1,19 @@
+{
+  "duration_s": 30,
+  "scenario": "mix",
+  "target_clicks_per_s": 100,
+  "clicks_produced": 3000,
+  "orders_produced": 95,
+  "producer_delay": false,
+  "observed_click_window": {
+    "window": "2026-12-16 12:30:00 to 2026-12-16 12:31:00",
+    "example_product": "P00130",
+    "example_click_count": 4
+  },
+  "observed_payment_window": {
+    "window": "2026-12-16 12:30:00 to 2026-12-16 12:35:00",
+    "validated_amount": 4713.54,
+    "validated_payments": 83
+  },
+  "status": "Spark Structured Streaming started, consumed Kafka/Redpanda and displayed both windows"
+}

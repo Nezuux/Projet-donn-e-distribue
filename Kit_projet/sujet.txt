@@ -1,0 +1,266 @@
+=== PAGE 1 ===
+Données distribuées | M2 Année 2026–2027
+SUJET D’ÉVALUATION INDIVIDUELLE 15 décembre 2026
+Projet final : données distribuées
+Real-Time E-Commerce Data Platform
+Conception, traitement distribué, performance et données pour l’IA
+Formation Master 2 – Données distribuées (56 h)
+Intervenant Massamba GUEYE
+Modalité Projet individuel, rendu sur un dépôt Git, avec revue d’architecture
+individuelle intermédiaire, sans soutenance finale
+Évaluation Note sur 20 (bonus Feast compris, note plafonnée à 20)
+Échéance finale 24 janvier 2027, 23 h 59*
+* Si la séance 8 (13/01/2027) est déplacée, l’échéance est décalée d’autant.
+1 Contexte et problématique
+Une entreprise fictive de commerce électronique souhaite analyser les interactions de ses clients,
+suivre ses ventes et préparer les données nécessaires à un futur système de recommandation. Les
+données proviennent de clics, de sessions, de commandes et de paiements. Les pics d’activité, les
+événements tardifs et les pannes peuvent affecter la plateforme.
+Vous intervenez en tant que Data Engineer. Votre mission consiste à concevoir et réaliser une
+plateforme distribuée capable de collecter, stocker, transformer et exploiter ces données en batch
+et en streaming, puis à démontrer sa fiabilité et ses performances par des expérimentations
+reproductibles.
+2 Compétences évaluées
+— B4C3 – Scalabilité et performance : justifier les compromis de cohérence et de disponibilité,
+maîtriserlepartitionnement,optimiserlestraitementsetmesurerleurcomportementsouscharge.
+— B4C1 – Entrepôts pour l’IA : structurer un lakehouse, garantir la qualité et la traçabilité
+des données, produire des variables réutilisables par des modèles d’apprentissage automatique.
+Principe : unearchitecturequifonctionnenesuﬀitpas.Vousdevezexpliquervoschoix,produire
+des mesures et analyser les limites de vos résultats. Aucun modèle de machine learning ni
+abonnement à une API externe n’est exigé.
+3 Architecture de référence
+Le schéma représente les flux fonctionnels attendus. Les choix précis d’ingestion, de stockage et de
+déploiement doivent être documentés. Les flèches ne prescrivent pas un mécanisme CDC obligatoire.
+Projet final | Massamba GUEYE 1/7
+
+=== PAGE 2 ===
+Données distribuées | M2 Année 2026–2027
+Simulateur e-commerce Python
+Événements et transactions
+Cassandra
+Clics et interactions
+CockroachDB
+Commandes et paiements
+Couche d’ingestion
+Kafka / CDC facultative / exports batch
+Bronze
+Données brutes rejouables (Parquet)
+Spark Batch
+Traitement de l’historique
+Spark Structured Streaming
+ou Flink
+Traitement en continu
+Silver
+Nettoyage, déduplication, qualité
+Gold
+Agrégats métier et variables pour l’IA
+Business Intelligence
+SQL et restitution graphique
+Feast (bonus)
+Features pour les modèles ML
+Flèche pointillée : consommation directe du flux Kafka. Lakehouse : Bronze, Silver et Gold ; Delta Lake ou
+Iceberg pour les tables versionnées. Environnements d’exécution : Docker Compose ; expérimentation Spark sur
+Kubernetes.
+Lecture du schéma. Bronzeconservelesdonnéesbrutespourlerejeuetlestraitementshistoriques.
+Le moteur streaming peut consommer Kafka directement, sans attendre un export batch ; les
+sources et les modes de rejeu doivent être documentés. Les résultats nettoyés alimentent Silver,
+puis les agrégats et features alimentent Gold. Docker Compose et Kubernetes constituent des
+environnements d’exécution, non des étapes de transformation du pipeline.
+4 Données et scénarios de simulation
+Les données sont synthétiques, générées localement. Un générateur commun est fourni comme
+support de démarrage : generer_donnees_projet.py (voir le kit du projet). Les données conservent
+des identifiants cohérents entre les jeux de données et une chronologie plausible. Les volumes ci-
+dessous sont indicatifs et ajustables à votre machine (option --echelle).
+Jeu de données Volume cible Exemples de champs
+Clients 100000 user_id, date d’inscription
+Produits 10000 product_id, catégorie, prix
+Interactions 5000000 event_id, client, produit, session, type, horodatage
+Commandes 500000 order_id, client, montant, statut, date
+Paiements 500000 payment_id, commande, montant, statut, date
+Projet final | Massamba GUEYE 2/7
+
+=== PAGE 3 ===
+Données distribuées | M2 Année 2026–2027
+4.1 Scénarios à exploiter
+Scénario Simulation Objectif
+Normal Débit stable, p.ex. 100 événements/s Valider la chaîne de bout en bout
+Pic de charge Augmentation progressive du débit Mesurer débit et latence
+Data skew 40% des interactions sur une clé Observer les partitions et les tâches
+déséquilibrées
+Événements tardifs Retard entre temps événement et
+réception
+Tester fenêtres et watermarks
+Doublons Réémission de mêmes identifiants Tester l’idempotence
+Données invalides Valeurs manquantes ou incohérentes Vérifier les règles de qualité
+Utilisez une graine aléatoire fixe pour les essais comparatifs et consignez les volumes et débits
+réellement atteints. Les commandes et paiements ne doivent pas être générés indépendamment sans
+contrôle de leurs relations.
+5 Travaux demandés
+5.1 Mission 1 – Concevoir l’architecture distribuée
+— Produire un diagramme des composants, flux, sources et destinations.
+— Justifier le choix de Cassandra, de CockroachDB, de Kafka et du moteur de traitement continu.
+— Expliquer la réplication, le partitionnement, les compromis CAP en présence de partitions réseau,
+le rôle du consensus et les principaux points de défaillance.
+Preuve attendue : diagramme annoté et argumentation technique.
+5.2 Mission 2 – Modéliser et stocker les données
+— Cassandra : définir des tables adaptées aux requêtes (historique utilisateur, interactions par
+produit ou période), leurs clés de partition et de clustering ; identifier un risque de hot spot.
+— CockroachDB : modéliser les commandes et paiements avec contraintes d’intégrité. Implémenter
+une transaction métier et démontrer son atomicité, par exemple via un rollback.
+— Alimenter les deux bases et fournir des requêtes vérifiant les résultats. Documenter les topologies
+utilisées ; une instance locale seule ne démontre pas la tolérance aux pannes d’un cluster.
+Preuve attendue : scripts CQL/SQL, requêtes, résultats et explication des garanties de cohérence.
+5.3 Mission 3 – Construire le lakehouse
+— Bronze : conserver les données brutes et leurs métadonnées d’ingestion.
+— Silver : typer, nettoyer, dédupliquer et enrichir les événements ; isoler les enregistrements
+invalides.
+— Gold : produire des tables analytiques et un modèle adapté aux usages métier (faits et dimensions
+lorsque pertinent).
+— Choisir des partitions pertinentes et un format de table versionné (Delta Lake ou Iceberg).
+Démontrer la lecture d’une version antérieure ou une fonctionnalité équivalente.
+Preuve attendue : pipeline, schémas, exemples de données et démonstration du versioning.
+Projet final | Massamba GUEYE 3/7
+
+=== PAGE 4 ===
+Données distribuées | M2 Année 2026–2027
+5.4 Mission 4 – Traitement batch avec Apache Spark
+— Construire un pipeline Spark DataFrame ou Spark SQL alimentant les tables analytiques à partir
+des données historiques.
+— Calculer au minimum trois indicateurs : chiffre d’affaires des commandes payées, nombre de
+commandes et popularité des produits. Éviter de compter plusieurs fois un paiement réémis.
+— Analyser les plans d’exécution avec explain() et le Spark UI ; identifier les transformations,
+actions, shuffles et jointures.
+— Comparer au moins une optimisation de jointure et une stratégie de traitement du skew ou de
+partitionnement. Vérifier l’équivalence des résultats.
+Preuve attendue : code, plans d’exécution, captures ou métriques Spark UI et benchmarks.
+5.5 Mission 5 – Traitement en continu avec Kafka et Spark ou Flink
+— Créer les topics utiles (par exemple clicks, orders, payments) et justifier les clés de
+partitionnement. Publier puis consommer des événements sérialisés.
+— Réaliser un pipeline avec Spark Structured Streaming ou Apache Flink (un seul moteur
+obligatoire).
+— Produire deux agrégations temporelles, par exemple les clics par produit sur une minute et le
+montant des paiements validés sur cinq minutes.
+— Utiliser le temps événement, une politique de watermark ou de retard admissible, un mécanisme
+de déduplication et des checkpoints. Expliquer le devenir des événements trop tardifs.
+— Écrire les résultats dans un stockage exploitable. Démontrer une reprise du traitement après
+interruption et documenter les garanties de livraison de bout en bout réellement obtenues.
+Preuve attendue : code du producteur/consommateur, résultats de fenêtres, tests de retard, de
+doublons et de reprise.
+5.6 Mission 6 (bonus, jusqu’à +2 points) – Préparer les variables pour l’IA avec Feast
+Cette mission est facultative. Elle est notée en bonus, la note finale restant plafonnée à 20.
+Définirl’entitéclient(ouproduit),leshorodatagesetaumoinsquatrefeaturespertinentes.Exemples
+:
+Feature Description
+user_clicks_24h Nombre de clics sur les dernières 24 heures
+user_orders_7d Nombre de commandes sur les 7 derniers jours
+user_avg_order_30d Montant moyen des commandes sur 30 jours
+user_total_spend_30d Dépenses sur 30 jours
+product_popularity_24h Nombre d’interactions récentes avec un produit
+— Calculer les features avec Spark, les enregistrer dans une source compatible avec Feast et déclarer
+les entités et Feature Views.
+— Montrer une récupération historique des features pour un ensemble d’entités et d’horodatages.
+Éviter toute utilisation d’informations futures (data leakage).
+Preuve attendue : définitions Feast, exemples de récupération historique et contrôle des valeurs
+calculées. L’entraînement d’un modèle n’est pas exigé.
+Projet final | Massamba GUEYE 4/7
+
+=== PAGE 5 ===
+Données distribuées | M2 Année 2026–2027
+5.7 Mission 7 – Déploiement, reproductibilité et résilience
+— Fournir un environnement Docker Compose et les instructions de configuration et d’exécution
+de bout en bout.
+— Proposer les ressources et configurations nécessaires à l’exécution de Spark sur Kubernetes.
+Effectuer un petit essai sur un cluster local si les ressources le permettent ; sinon fournir les
+manifests ou commandes et expliquer les limites.
+— Interrompreuncomposantdupipeline,redémarrerpuisvérifierlarepriseetlaprésenceéventuelle
+de pertes ou de doublons. Ne pas confondre reprise de traitement et haute disponibilité réelle.
+Preuve attendue : configurations, logs, protocole de panne et bilan de récupération.
+6 Expérimentations et analyse des performances
+Les expérimentations suivantes sont obligatoires. Pour chaque comparaison, préciser la configuration
+matérielle, le volume, les paramètres, la méthode de mesure et les résultats. Répéter idéalement trois
+fois les essais stables et présenter une mesure médiane. Ne pas inventer de résultats.
+Test Comparaison Indicateurs
+Jointures Spark Jointure de référence / optimisée Durée, volume de shuffle, plan physique
+Skew Données équilibrées / déséquilibrées, puis
+correction
+Durée des tâches, distribution, durée totale
+Scalabilité Au moins deux volumes batch et deux
+débits streaming
+Durée, débit traité, latence, retard
+accumulé
+Résilience Fonctionnement normal / interruption /
+reprise
+Temps de récupération, pertes et doublons
+observés
+Pour le streaming, mesurez le débit réellement traité et une latence de bout en bout définie
+explicitement(parexempleentrepublicationetécrituredurésultat).Siunobjectifdechargedépasse
+votre machine, expliquez le goulot d’étranglement au lieu de déclarer l’essai réussi.
+7 Périmètre, ressources et approfondissements
+Socle obligatoire : Cassandra, CockroachDB, Kafka, Spark Batch, un moteur streaming,
+un lakehouse versionné, Docker Compose, configurations Kubernetes et expérimentations. La
+restitution des indicateurs par SQL ou tableaux est suﬀisante.
+Ressources et topologies minimales. Il n’est pas demandé de faire tourner tous les composants
+en même temps sur un portable. Lancez les services utiles à chaque étape (profils Docker Compose,
+par exemple). Un cluster de 3 nœuds est attendu uniquement pour la base sur laquelle vous
+démontrez la tolérance aux pannes ; les autres composants peuvent fonctionner en un seul nœud, à
+condition de le dire. Des volumes réduits sont acceptés : indiquez les volumes réellement traités et
+la machine utilisée.
+Bonus : la mission 6 (Feast), jusqu’à +2 points.
+Approfondissements facultatifs :
+— CDC automatisée (par exemple changefeed ou connecteur compatible) ; comparaison
+Spark/Flink à charge identique.
+— Déploiement complet sur Kubernetes, monitoring avec Prometheus/Grafana, tests de panne de
+nœuds sur un véritable cluster.
+Projet final | Massamba GUEYE 5/7
+
+=== PAGE 6 ===
+Données distribuées | M2 Année 2026–2027
+— Tableau de bord interactif, service de features en ligne ou entraînement d’un modèle ML.
+Les approfondissements et le bonus peuvent valoriser les critères correspondants, sans porter la note
+au-delà de 20.
+8 Livrables et modalités de remise
+Le dépôt Git individuel doit contenir l’intégralité des éléments permettant de comprendre, lancer
+et reproduire le projet. Le lien vers le dépôt est à remettre au plus tard le 24 janvier 2027 à 23
+h 59* ; le dernier commit avant cette échéance est évalué. Si le dépôt est privé, prévoir l’accès à
+l’évaluateur. Une revue d’architecture individuelle intermédiaire a lieu à la séance 8 ; il n’y
+a pas de soutenance finale : le dépôt doit se suﬀire à lui-même.
+1. README : prérequis, commandes de lancement, parcours de démonstration, hypothèses et
+limites connues.
+2. Code source : génération des données ou référence au générateur fourni, schémas, ingestion,
+traitements batch/streaming, lakehouse et, le cas échéant, Feast.
+3. Configurations : Docker Compose, paramètres de traitement, manifests ou commandes
+Kubernetes. Aucun secret ni donnée personnelle réelle ne doit être commité.
+4. Rapport technique : diagramme, justification des choix, résultats des tests, graphiques et
+interprétation critique. Format conseillé : PDF de 6 à 10 pages hors annexes.
+5. Preuves d’exécution : logs, captures, métriques, scripts et résultats permettant de reproduire
+les tests. Les fichiers massifs générables ne sont pas à versionner.
+9 Barème d’évaluation
+Critère Points
+Architecture et justification (CAP, réplication, partitionnement, consensus) 3
+Stockage distribué, modélisation et transactions 2
+Lakehouse, qualité des données et versioning 2
+Spark Batch, plans d’exécution et optimisation 3
+Kafka et streaming (fenêtres, retards, reprise) 3
+Déploiement, reproductibilité et résilience 3
+Benchmarks, rigueur expérimentale et analyse critique 3
+Documentation et qualité du code 1
+Total 20
+Bonus : Feature Store et cohérence temporelle (mission 6) +2
+La note finale est plafonnée à 20. Dans la note du module, le projet compte pour 40% : 30% pour
+cette note de dépôt et 10% pour la revue d’architecture individuelle de la séance 8 (environ 6
+minutes).
+Projet final | Massamba GUEYE 6/7
+
+=== PAGE 7 ===
+Données distribuées | M2 Année 2026–2027
+10 Calendrier prévisionnel
+Date Étape
+15/12/2026 Remise du sujet (séance 6)
+16/12/2026 Démarrage du projet (séance 7) : journée de travail
+13/01/2027* Interrogation écrite en début de matinée, revue d’architecture et travail
+sur le projet (séance 8)
+24/01/2027, 23 h 59* Remise finale du dépôt et du rapport, sans soutenance finale
+* Dates prévisionnelles ; si la séance 8 est déplacée, l’échéance est décalée d’autant.
+Critère de réussite : livrer une chaîne exploitable et reproductible, démontrer les garanties
+réellement obtenues et expliquer les compromis techniques à partir de résultats observés.
+Projet final | Massamba GUEYE 7/7

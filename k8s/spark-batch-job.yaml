@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ecommerce-spark-batch
+  namespace: ecommerce
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: spark-batch
+          image: ecommerce-spark-batch:local
+          imagePullPolicy: IfNotPresent
+          args: ["python", "/opt/src/lakehouse_batch.py", "--source", "/opt/data/donnees_brutes", "--lakehouse", "/opt/data/lakehouse", "--output", "/opt/data/batch.json"]
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+      volumes:
+        - name: data
+          hostPath:
+            path: /data/ecommerce
+            type: DirectoryOrCreate

@@ -1,0 +1,10 @@
+donnees_brutes/
+donnees_*/
+flux/
+data/
+checkpoints/
+*.parquet
+*.pyc
+__pycache__/
+.venv/
+.env

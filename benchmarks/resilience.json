@@ -1,0 +1,17 @@
+{
+  "cockroachdb": {
+    "status": "rolled_back",
+    "test": "commande en attente puis paiement de montant negatif",
+    "observed_error": "failed to satisfy CHECK constraint (montant >= 0:::DECIMAL)"
+  },
+  "cassandra": {
+    "loaded_rows_observed": 19256,
+    "table": "ecommerce.interactions_by_user",
+    "note": "Chargement limité puis arrêté après le chargement massif local pour éviter un blocage prolongé."
+  },
+  "streaming": {
+    "checkpoint": "checkpoints/ecommerce_test3",
+    "relaunch_strategy": "Relancer avec le même checkpoint après arrêt du producteur ou du consommateur.",
+    "observed": "L'écriture des agrégats a été vérifiée avant arrêt propre du consommateur."
+  }
+}

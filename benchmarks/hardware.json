@@ -1,0 +1,9 @@
+{
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+  "ram_gb": 15.6,
+  "os": "Windows-10-10.0.26200-SP0",
+  "java": "OpenJDK 17",
+  "docker": "Docker version 28.5.1, build e180ab8",
+  "python": "Python 3.11.9",
+  "date": "2026-12-16T12:29:33"
+}
