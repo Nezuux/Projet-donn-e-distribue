@@ -1,0 +1,54 @@
+# Lance VOTRE job Spark (etl.py) sur Kubernetes, en mode cluster, sans construire d'image.
+# Le code et les données sont lus sur le disque du nœud (/srv/projet), monté dans le driver et les executors.
+# Convient à un cluster d'UN nœud (k3s, kind). Sur un vrai cluster : stockage objet (MinIO/S3) à la place.
+#   kubectl delete pod spark-etl --ignore-not-found && kubectl apply -f k8s/spark-etl-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: spark-etl
+spec:
+  serviceAccountName: spark
+  restartPolicy: Never
+  containers:
+    - name: submit
+      image: spark:3.5.3-scala2.12-java17-python3-ubuntu
+      imagePullPolicy: IfNotPresent
+      command: ["/opt/spark/bin/spark-submit"]
+      args:
+        - --master
+        - k8s://https://kubernetes.default.svc:443
+        - --deploy-mode
+        - cluster
+        - --name
+        - etl
+        - --conf
+        - spark.kubernetes.container.image=spark:3.5.3-scala2.12-java17-python3-ubuntu
+        - --conf
+        - spark.kubernetes.authenticate.driver.serviceAccountName=spark
+        - --conf
+        - spark.executor.instances=2
+        - --conf
+        - spark.executor.cores=2
+        - --conf
+        - spark.executor.memory=2g
+        - --conf
+        - spark.driver.memory=1g
+        # Montage du dossier du nœud dans le driver et les executors (même chemin des deux côtés)
+        - --conf
+        - spark.kubernetes.driver.volumes.hostPath.projet.mount.path=/srv/projet
+        - --conf
+        - spark.kubernetes.driver.volumes.hostPath.projet.options.path=/srv/projet
+        - --conf
+        - spark.kubernetes.executor.volumes.hostPath.projet.mount.path=/srv/projet
+        - --conf
+        - spark.kubernetes.executor.volumes.hostPath.projet.options.path=/srv/projet
+        # Delta Lake (facultatif) : décommentez les 6 lignes suivantes
+        # - --packages
+        # - io.delta:delta-spark_2.12:3.2.0
+        # - --conf
+        # - spark.jars.ivy=/tmp/.ivy2
+        # - --conf
+        # - spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
+        - local:///srv/projet/app/etl.py
+        - /srv/projet/donnees_brutes
+        - /srv/projet/lakehouse

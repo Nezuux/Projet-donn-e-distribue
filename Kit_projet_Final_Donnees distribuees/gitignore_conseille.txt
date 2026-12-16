@@ -1,0 +1,8 @@
+donnees_brutes/
+donnees_*/
+flux/
+lakehouse/
+features/
+depot_feast/data/
+*.parquet
+.env

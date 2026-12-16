@@ -1,0 +1,35 @@
+# Le même job, déclaré pour le Spark Operator (forme attendue en production).
+# Prérequis : l'opérateur installé dans le cluster (Helm : chart spark-operator/spark-operator).
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: etl
+spec:
+  type: Python
+  mode: cluster
+  image: spark:3.5.3-scala2.12-java17-python3-ubuntu
+  imagePullPolicy: IfNotPresent
+  mainApplicationFile: local:///srv/projet/app/etl.py
+  arguments: ["/srv/projet/donnees_brutes", "/srv/projet/lakehouse"]
+  sparkVersion: "3.5.3"
+  restartPolicy:
+    type: OnFailure
+    onFailureRetries: 2
+  volumes:
+    - name: projet
+      hostPath:
+        path: /srv/projet
+  driver:
+    cores: 1
+    memory: 1g
+    serviceAccount: spark
+    volumeMounts:
+      - name: projet
+        mountPath: /srv/projet
+  executor:
+    instances: 2
+    cores: 2
+    memory: 2g
+    volumeMounts:
+      - name: projet
+        mountPath: /srv/projet
