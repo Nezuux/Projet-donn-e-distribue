@@ -1,0 +1,12 @@
+{
+  "jointure_reference_s": 1.095,
+  "jointure_broadcast_s": 0.953,
+  "groupby_reference_s": 0.951,
+  "chiffre_affaires": 6642661.26,
+  "nombre_commandes": 42615,
+  "nombre_interactions_silver": 497500,
+  "invalides_interactions": 2526,
+  "invalides_commandes": 250,
+  "invalides_paiements": 505,
+  "skew_scenario": false
+}

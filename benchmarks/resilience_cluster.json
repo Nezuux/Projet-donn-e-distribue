@@ -1,0 +1,11 @@
+﻿{
+    "noeuds":  3,
+    "retour_trois_noeuds_s":  5.334,
+    "limites":  "Cluster local, panne d\u0027un seul noeud ; pas une preuve de reprise Spark ou Kafka.",
+    "identifiants_distincts":  3,
+    "lignes_finales":  3,
+    "ecriture_pendant_panne_s":  1.247,
+    "replicas_votants_avant":  3,
+    "operations_pendant_panne":  2,
+    "essai":  "06d9ac17dcd24ca8b6c905b7c9d4ae1a"
+}

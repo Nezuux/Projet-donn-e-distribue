@@ -1,62 +1,96 @@
 import argparse
 import csv
+import json
 import re
 from datetime import datetime
 from pathlib import Path
 
 
-def cassandra_load(source: Path, host: str):
+def cassandra_load(source: Path, host: str, keyspace: str = "ecommerce", limit: int | None = None):
     from cassandra.cluster import Cluster
-    cluster = Cluster([host])
-    session = cluster.connect()
-    cql = open("sql/cassandra.cql", encoding="utf-8").read()
-    for statement in cql.split(";"):
-        if statement.strip():
-            session.execute(statement)
+    from cassandra.concurrent import execute_concurrent_with_args
 
-    insert_user = session.prepare(
-        "INSERT INTO ecommerce.interactions_by_user "
-        "(user_id,event_day,event_ts,event_id,session_id,product_id,event_type,ingestion_ts,order_id) "
-        "VALUES (?,?,?,?,?,?,?,?,?)"
-    )
-    insert_product = session.prepare(
-        "INSERT INTO ecommerce.interactions_by_product "
-        "(product_id,event_day,event_ts,event_id,user_id,session_id,event_type) "
-        "VALUES (?,?,?,?,?,?,?)"
-    )
-    interaction_file = source / "interactions" / "part-00000.csv"
-    if not interaction_file.exists():
-        interaction_file = source / "interactions.csv"
-    with open(interaction_file, newline="", encoding="utf-8") as f:
-        for i, row in enumerate(csv.DictReader(f)):
-            if not row["event_id"]:
-                continue
-            if not row["user_id"]:
-                continue
-            if not re.fullmatch(r"P[0-9]{5}", row["product_id"] or ""):
-                continue
-            event_ts = row["event_ts"]
-            if len(event_ts) < 10:
-                continue
-            try:
-                event_dt = datetime.strptime(event_ts, "%Y-%m-%d %H:%M:%S")
-            except ValueError:
-                continue
-            day = event_dt.date()
-            if i >= 100_000:
+    if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", keyspace):
+        raise ValueError("Le nom du keyspace doit contenir 1 à 48 caractères minuscules, chiffres ou _")
+    if limit is not None and limit < 1:
+        raise ValueError("La limite Cassandra doit être positive")
+    partitioned = sorted((source / "interactions").glob("*.csv"))
+    files = partitioned or [source / "interactions.csv"]
+    with (source / "clients.csv").open(newline="", encoding="utf-8") as file:
+        users = {row["user_id"] for row in csv.DictReader(file)}
+    with (source / "produits.csv").open(newline="", encoding="utf-8") as file:
+        products = {row["product_id"] for row in csv.DictReader(file)}
+
+    cluster = Cluster([host])
+    try:
+        session = cluster.connect()
+        cql = Path("sql/cassandra.cql").read_text(encoding="utf-8")
+        for statement in re.sub(r"\becommerce\b", keyspace, cql).split(";"):
+            if statement.strip():
+                session.execute(statement)
+        insert_user = session.prepare(
+            f"INSERT INTO {keyspace}.interactions_by_user "
+            "(user_id,event_day,event_ts,event_id,session_id,product_id,event_type,ingestion_ts,order_id) "
+            "VALUES (?,?,?,?,?,?,?,?,?)"
+        )
+        insert_product = session.prepare(
+            f"INSERT INTO {keyspace}.interactions_by_product "
+            "(product_id,event_day,event_ts,event_id,user_id,session_id,event_type) "
+            "VALUES (?,?,?,?,?,?,?)"
+        )
+        read = invalid = accepted = 0
+        user_batch, product_batch = [], []
+
+        def flush():
+            if user_batch:
+                execute_concurrent_with_args(session, insert_user, user_batch, concurrency=64)
+                execute_concurrent_with_args(session, insert_product, product_batch, concurrency=64)
+                user_batch.clear()
+                product_batch.clear()
+
+        for interaction_file in files:
+            with interaction_file.open(newline="", encoding="utf-8") as file:
+                for row in csv.DictReader(file):
+                    if limit is not None and read >= limit:
+                        break
+                    read += 1
+                    if (
+                        not row["event_id"] or row["user_id"] not in users
+                        or row["product_id"] not in products or not row["session_id"]
+                        or row["event_type"] not in {"view", "add_to_cart", "remove_from_cart", "purchase"}
+                    ):
+                        invalid += 1
+                        continue
+                    try:
+                        event_dt = datetime.strptime(row["event_ts"], "%Y-%m-%d %H:%M:%S")
+                        ingestion_dt = datetime.strptime(row["ingestion_ts"], "%Y-%m-%d %H:%M:%S")
+                    except (ValueError, TypeError):
+                        invalid += 1
+                        continue
+                    day = event_dt.date()
+                    user_batch.append((
+                        row["user_id"], day, event_dt, row["event_id"], row["session_id"],
+                        row["product_id"], row["event_type"], ingestion_dt, row["order_id"],
+                    ))
+                    product_batch.append((
+                        row["product_id"], day, event_dt, row["event_id"], row["user_id"],
+                        row["session_id"], row["event_type"],
+                    ))
+                    accepted += 1
+                    if len(user_batch) >= 1000:
+                        flush()
+            if limit is not None and read >= limit:
                 break
-            try:
-                ingestion_dt = datetime.strptime(row["ingestion_ts"], "%Y-%m-%d %H:%M:%S")
-            except ValueError:
-                ingestion_dt = event_dt
-            args = (row["user_id"], day, event_dt, row["event_id"], row["session_id"],
-                    row["product_id"], row["event_type"], ingestion_dt, row["order_id"])
-            session.execute(insert_user, args)
-            session.execute(insert_product, (
-                row["product_id"], day, event_dt, row["event_id"], row["user_id"],
-                row["session_id"], row["event_type"],
-            ))
-    print("Cassandra: 100 000 lignes maximum chargées")
+        flush()
+        result = {
+            "keyspace": keyspace, "fichiers": [str(file) for file in files],
+            "lignes_lues": read, "lignes_invalides": invalid,
+            "lignes_acceptees_avec_doublons": accepted, "limite": limit,
+        }
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return result
+    finally:
+        cluster.shutdown()
 
 
 def cockroach_load(source: Path, dsn: str):
@@ -143,11 +177,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", default="donnees_brutes")
     parser.add_argument("--cassandra-host", default="localhost")
+    parser.add_argument("--cassandra-keyspace", default="ecommerce")
+    parser.add_argument("--cassandra-limite", type=int)
+    parser.add_argument("--rapport-cassandra")
     parser.add_argument("--cockroach-dsn", default="postgresql://root@localhost:26257/ecommerce?sslmode=disable")
     parser.add_argument("--target", choices=["all", "cassandra", "cockroach", "rollback"], default="all")
     args = parser.parse_args()
     if args.target in ("all", "cassandra"):
-        cassandra_load(Path(args.source), args.cassandra_host)
+        result = cassandra_load(Path(args.source), args.cassandra_host, args.cassandra_keyspace, args.cassandra_limite)
+        if args.rapport_cassandra:
+            report = Path(args.rapport_cassandra)
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.target in ("all", "cockroach"):
         cockroach_load(Path(args.source), args.cockroach_dsn)
     if args.target in ("all", "rollback"):

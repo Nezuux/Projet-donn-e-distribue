@@ -1,0 +1,10 @@
+{
+  "keyspace": "ecommerce_charge_01",
+  "fichiers": [
+    "donnees_brutes\\interactions.csv"
+  ],
+  "lignes_lues": 505000,
+  "lignes_invalides": 2526,
+  "lignes_acceptees_avec_doublons": 502474,
+  "limite": null
+}

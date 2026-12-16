@@ -1,13 +1,13 @@
 # Real-Time E-Commerce Data Platform
 
-Projet final individuel - données distribuées (M2). Le pipeline batch et un essai streaming ont été exécutés localement. Le projet reste à compléter et à vérifier avant remise.
+Projet final individuel - données distribuées (M2). Plusieurs essais ont été exécutés localement. Les limites et les validations encore manquantes sont indiquées dans le rapport.
 
 | Mission | État |
 |---|---|
-| Architecture et stockage | Partiel : bases locales à un nœud, sans preuve de haute disponibilité |
-| Lakehouse et batch | Exécutés à l'échelle 0.1 ; qualité et lecture d'une version antérieure à vérifier |
-| Streaming | Agrégats observés en console ; reprise, latence et résultats Delta à démontrer |
-| Benchmarks | Mesures exploratoires disponibles ; correction du skew, deux volumes et deux débits à comparer |
+| Architecture et stockage | Cassandra chargé sur un nœud ; panne d'un nœud CockroachDB testée sur un cluster local isolé à trois nœuds |
+| Lakehouse et batch | Exécutés à l'échelle 0.1 avec qualité Silver ; lecture d'une version Delta antérieure démontrée |
+| Streaming | Reprise sur checkpoints et après panne d'un broker isolé, résultats Delta et rejet tardif vérifiés localement |
+| Benchmarks | Comparaisons Spark répétées trois fois et deux débits streaming testés pendant 60 s chacun |
 | Kubernetes | Configuration préparée ; image testée localement, pas de test sur cluster |
 | Feast | Bonus non réalisé |
 
@@ -20,7 +20,7 @@ Projet final individuel - données distribuées (M2). Le pipeline batch et un es
 - `sql/` : schémas CQL et SQL.
 - `docker-compose.yml` : Cassandra, CockroachDB, Kafka-compatible Redpanda et Spark.
 - `k8s/` : image, namespace, droits et soumission Spark en mode cluster.
-- `docs/rapport.md` : rapport technique à compléter avec les mesures locales.
+- `docs/rapport.md` : résultats, méthodologie et limites des essais.
 - `benchmarks/` : sorties JSON et logs des essais réellement exécutés.
 
 ## Prérequis
@@ -70,6 +70,15 @@ python src/ingest_datastores.py --source donnees_brutes --target cockroach
 python src/ingest_datastores.py --source donnees_brutes --target rollback
 ```
 
+Le chargement Cassandra lit tous les fichiers CSV d'interactions et ne limite plus le nombre de lignes par défaut. Il ignore les lignes invalides et affiche leurs nombres ; les écritures sont rejouables, mais les deux tables ne sont pas modifiées atomiquement ensemble. Utiliser `--cassandra-limite 10000` pour un essai limité ou `--cassandra-keyspace nom_test` pour isoler les données. Le contrôle par comptage complet est coûteux ; sur le jeu normal local :
+
+```powershell
+python src\ingest_datastores.py --source donnees_brutes --target cassandra --cassandra-keyspace ecommerce_charge_01 --rapport-cassandra benchmarks\cassandra_01.json
+python src\verifier_cassandra.py --keyspace ecommerce_charge_01 --attendu 497500
+```
+
+Le résultat dépend des données générées : adapter `--attendu` et utiliser un keyspace neuf pour éviter d'y compter des données d'un précédent chargement. Les tables Bronze contiennent `_source_fichier` et `_ingestion_bronze_ts` ; les tables Gold comprennent les faits de paiements valides et les dimensions clients et produits.
+
 ## Benchmarks
 
 Le script suivant génère un jeu normal et un jeu skew puis exécute les comparaisons :
@@ -77,7 +86,17 @@ Le script suivant génère un jeu normal et un jeu skew puis exécute les compar
 .\scripts\benchmark.ps1
 ```
 
-Les essais doivent être répétés au moins trois fois. Le résultat final doit indiquer le matériel, l'échelle, le nombre de lignes, les temps médians et les limitations observées. Ne pas copier une mesure sans l'avoir produite sur votre machine.
+Pour reproduire les comparaisons à trois répétitions (attention : la génération écrit dans les dossiers indiqués) :
+
+```powershell
+python src\generer_donnees_projet.py --echelle 0.001 --sortie data\bench_petit
+python src\generer_donnees_projet.py --echelle 0.1 --sortie donnees_brutes
+python src\generer_donnees_projet.py --echelle 0.1 --skew 0.4 --sortie donnees_skew
+python src\benchmark_spark.py --petit data\bench_petit --normal donnees_brutes --skew donnees_skew --repetitions 3
+python src\demonstration_version.py
+```
+
+Les plans physiques, volumes de shuffle et durées sont consignés dans `benchmarks/experiences_spark.json`. Le salage a été plus lent dans les essais locaux : il ne constitue pas ici un gain démontré.
 
 ## Kubernetes : configuration préparée, non exécutée sur cluster
 
@@ -114,7 +133,45 @@ Le Job soumet l'application en mode `cluster`. Le compte `spark` et ses droits p
 
 ## Panne et reprise
 
-Pour Kafka : arrêter Redpanda, laisser Spark tourner, reprendre Redpanda, observer la reprise depuis les checkpoints. Pour le batch : relancer le pipeline, vérifier les données Delta et les volumes. Les garanties sont celles effectivement observées ; un seul conteneur ne démontre pas la haute disponibilité d'un cluster.
+L'essai CockroachDB utilise des volumes et un projet Compose distincts. Initialiser le cluster **uniquement lors de sa première création** :
+
+```powershell
+docker compose -p ecommerce-resilience -f docker-compose.resilience.yml up -d
+docker compose -p ecommerce-resilience -f docker-compose.resilience.yml exec crdb1 cockroach init --insecure --host=crdb1:26257
+.\scripts\test_resilience.ps1
+docker compose -p ecommerce-resilience -f docker-compose.resilience.yml stop
+```
+
+Attendre que trois réplicas votants soient disponibles avant de lancer le script ; sinon celui-ci échoue explicitement. Les volumes ne sont pas supprimés. Cet essai arrête puis redémarre `crdb3` : il ne teste pas une panne Kafka.
+
+L'essai streaming utilise des topics, checkpoints et dossiers **neufs** à chaque exécution ; ne pas réutiliser les données de l'essai précédent. Avec Redpanda démarré :
+
+```powershell
+docker exec ecommerce-kafka rpk topic create projet_reprise_nouveau_clicks projet_reprise_nouveau_orders projet_reprise_nouveau_payments --brokers localhost:9092
+python src\streaming_pipeline.py --checkpoint checkpoints\reprise_nouveau --output data\reprise_nouveau --clicks-topic projet_reprise_nouveau_clicks --orders-topic projet_reprise_nouveau_orders --payments-topic projet_reprise_nouveau_payments --watermark "10 seconds" --sans-console
+```
+
+Dans un second terminal, produire la première phase avec `--prefixe projet_reprise_nouveau --rapport data\reprise_nouveau\production.jsonl --phase premier --debit 20 --duree 10`. Attendre que Spark la traite, arrêter Spark, puis produire la phase `second` avec `--debit 100 --duree 10`. Relancer exactement la même commande Spark et attendre le rattrapage. Produire ensuite `cloture`, attendre que les fenêtres soient écrites, puis produire `tardif` et attendre son traitement. Les quatre phases s'exécutent avec `python src\produire_benchmark_stream.py` et les mêmes options `--prefixe` et `--rapport`. La phase de clôture injecte des horodatages futurs artificiels, réservés à ce test.
+
+```powershell
+python src\analyser_streaming.py --dossier data\reprise_nouveau --rapport benchmarks\reprise_nouveau.json
+```
+
+Le rapport vérifie les totaux et les rejets tardifs ; la latence par agrégat inclut l'arrêt et l'attente de clôture. L'essai de référence ne prouve ni disponibilité de Kafka ni débit stable de bout en bout à 100 clics/s.
+
+Un second essai a utilisé Spark actif aux deux débits. Pour le reproduire, utiliser encore de nouveaux topics et dossiers, laisser Spark fonctionner pendant les deux phases `premier --debit 20 --duree 60` puis `second --debit 100 --duree 60`, espacées de 30 secondes ; attendre le rattrapage avant `cloture`, puis `tardif`. Analyser les résultats avec les mêmes chemins et `python src\analyser_streaming.py --mode debits --dossier data\reprise_nouveau --rapport benchmarks\debits_nouveau.json`. Les essais sont courts et ne remplacent pas un test de charge prolongé.
+
+La panne du broker a été testée séparément avec `docker-compose.kafka-test.yml`, le projet Compose `ecommerce-kafka-essai` et le port `19092` : démarrer ce projet, créer trois topics neufs sur `127.0.0.1:19092`, puis suivre le même protocole avec `--bootstrap 127.0.0.1:19092`. Après la première phase traitée, arrêter puis redémarrer uniquement le service `redpanda-test` avec les commandes ci-dessous, sans arrêter Spark. Attendre la disponibilité du broker avant d'envoyer la seconde phase et vérifier les résultats avec `--mode debits`.
+
+```powershell
+docker compose -p ecommerce-kafka-essai -f docker-compose.kafka-test.yml up -d
+# Choisir un préfixe neuf pour chaque essai.
+python -c "from kafka.admin import KafkaAdminClient, NewTopic; a=KafkaAdminClient(bootstrap_servers='127.0.0.1:19092'); a.create_topics([NewTopic(name='broker_nouveau_'+x,num_partitions=1,replication_factor=1) for x in ('clicks','orders','payments')]); a.close()"
+docker compose -p ecommerce-kafka-essai -f docker-compose.kafka-test.yml stop redpanda-test
+docker compose -p ecommerce-kafka-essai -f docker-compose.kafka-test.yml start redpanda-test
+```
+
+Ce test utilise un seul broker avec un volume persistant : pendant son arrêt, les publications sont indisponibles. Il vérifie une reprise, pas une haute disponibilité.
 
 ## Architecture de référence
 
@@ -123,8 +180,7 @@ flowchart LR
   G[Simulateur Python] -->|CSV/Parquet| B[Bronze Delta]
   G -->|Kafka topics| K[Kafka / Redpanda]
   K --> SS[Spark Structured Streaming]
-  SS --> S[Silver Delta]
-  SS --> GOL[Gold temps réel]
+  SS --> GOL[Gold temps réel Delta]
   B --> SP[Spark Batch]
   SP --> S
   S --> GOLD[Gold batch]

@@ -1,0 +1,23 @@
+services:
+  crdb1:
+    image: cockroachdb/cockroach:v24.1.4
+    command: start --insecure --listen-addr=0.0.0.0:26257 --advertise-addr=crdb1:26257 --http-addr=0.0.0.0:8080 --join=crdb1:26257,crdb2:26257,crdb3:26257 --cache=128MiB --max-sql-memory=128MiB
+    ports:
+      - "127.0.0.1:26357:26257"
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - crdb1_data:/cockroach/cockroach-data
+  crdb2:
+    image: cockroachdb/cockroach:v24.1.4
+    command: start --insecure --listen-addr=0.0.0.0:26257 --advertise-addr=crdb2:26257 --http-addr=0.0.0.0:8080 --join=crdb1:26257,crdb2:26257,crdb3:26257 --cache=128MiB --max-sql-memory=128MiB
+    volumes:
+      - crdb2_data:/cockroach/cockroach-data
+  crdb3:
+    image: cockroachdb/cockroach:v24.1.4
+    command: start --insecure --listen-addr=0.0.0.0:26257 --advertise-addr=crdb3:26257 --http-addr=0.0.0.0:8080 --join=crdb1:26257,crdb2:26257,crdb3:26257 --cache=128MiB --max-sql-memory=128MiB
+    volumes:
+      - crdb3_data:/cockroach/cockroach-data
+volumes:
+  crdb1_data:
+  crdb2_data:
+  crdb3_data:

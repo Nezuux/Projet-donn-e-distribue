@@ -1,0 +1,1106 @@
+{
+  "repetitions": 3,
+  "jeux": {
+    "petit": {
+      "lignes_dedup": 5037,
+      "agregation_reference": {
+        "durees_s": [
+          0.625,
+          0.215,
+          0.172
+        ],
+        "mediane_s": 0.215,
+        "plan_physique": "*(2) HashAggregate(keys=[product_id#19], functions=[count(1)], output=[product_id#19, count#327L])\n+- Exchange hashpartitioning(product_id#19, 8), ENSURE_REQUIREMENTS, [plan_id=235]\n   +- *(1) HashAggregate(keys=[product_id#19], functions=[partial_count(1)], output=[product_id#19, count#361L])\n      +- InMemoryTableScan [product_id#19]\n            +- InMemoryRelation [event_id#17, product_id#19], StorageLevel(disk, memory, deserialized, 1 replicas)\n                  +- SortAggregate(key=[event_id#17], functions=[first(product_id#19, false)], output=[event_id#17, product_id#37])\n                     +- *(2) Sort [event_id#17 ASC NULLS FIRST], false, 0\n                        +- Exchange hashpartitioning(event_id#17, 8), ENSURE_REQUIREMENTS, [plan_id=252]\n                           +- SortAggregate(key=[event_id#17], functions=[partial_first(product_id#19, false)], output=[event_id#17, first#40, valueSet#41])\n                              +- *(1) Sort [event_id#17 ASC NULLS FIRST], false, 0\n                                 +- *(1) Filter (isnotnull(event_id#17) AND isnotnull(product_id#19))\n                                    +- FileScan csv [event_id#17,product_id#19] Batched: false, DataFilters: [isnotnull(event_id#17), isnotnull(product_id#19)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/data..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n",
+        "essais": [
+          {
+            "groupe": "petit-groupby-0",
+            "duree_s": 0.625,
+            "shuffle_read_bytes": 9272,
+            "shuffle_write_bytes": 9272,
+            "taches_duree_ms": [
+              183,
+              184,
+              188,
+              190,
+              204,
+              209,
+              212,
+              227,
+              53,
+              54,
+              55,
+              55,
+              54,
+              55,
+              55,
+              71
+            ]
+          },
+          {
+            "groupe": "petit-groupby-1",
+            "duree_s": 0.215,
+            "shuffle_read_bytes": 9272,
+            "shuffle_write_bytes": 9272,
+            "taches_duree_ms": [
+              58,
+              66,
+              69,
+              74,
+              77,
+              79,
+              85,
+              87,
+              14,
+              13,
+              14,
+              15,
+              15,
+              16,
+              15,
+              24
+            ]
+          },
+          {
+            "groupe": "petit-groupby-2",
+            "duree_s": 0.172,
+            "shuffle_read_bytes": 9272,
+            "shuffle_write_bytes": 9272,
+            "taches_duree_ms": [
+              36,
+              42,
+              46,
+              49,
+              55,
+              57,
+              61,
+              65,
+              17,
+              17,
+              25,
+              25,
+              17,
+              17,
+              25,
+              25
+            ]
+          }
+        ]
+      },
+      "agregation_salee": {
+        "durees_s": [
+          0.613,
+          0.276,
+          0.291
+        ],
+        "mediane_s": 0.291,
+        "plan_physique": "*(3) HashAggregate(keys=[product_id#19], functions=[sum(count#538L)], output=[product_id#19, count#546L])\n+- Exchange hashpartitioning(product_id#19, 8), ENSURE_REQUIREMENTS, [plan_id=423]\n   +- *(2) HashAggregate(keys=[product_id#19], functions=[partial_sum(count#538L)], output=[product_id#19, sum#580L])\n      +- *(2) HashAggregate(keys=[product_id#19, sel#530L], functions=[count(1)], output=[product_id#19, count#538L])\n         +- Exchange hashpartitioning(product_id#19, sel#530L, 8), ENSURE_REQUIREMENTS, [plan_id=418]\n            +- *(1) HashAggregate(keys=[product_id#19, sel#530L], functions=[partial_count(1)], output=[product_id#19, sel#530L, count#582L])\n               +- *(1) Project [product_id#19, pmod(xxhash64(event_id#17, 42), 32) AS sel#530L]\n                  +- InMemoryTableScan [event_id#17, product_id#19]\n                        +- InMemoryRelation [event_id#17, product_id#19], StorageLevel(disk, memory, deserialized, 1 replicas)\n                              +- SortAggregate(key=[event_id#17], functions=[first(product_id#19, false)], output=[event_id#17, product_id#37])\n                                 +- *(2) Sort [event_id#17 ASC NULLS FIRST], false, 0\n                                    +- Exchange hashpartitioning(event_id#17, 8), ENSURE_REQUIREMENTS, [plan_id=450]\n                                       +- SortAggregate(key=[event_id#17], functions=[partial_first(product_id#19, false)], output=[event_id#17, first#40, valueSet#41])\n                                          +- *(1) Sort [event_id#17 ASC NULLS FIRST], false, 0\n                                             +- *(1) Filter (isnotnull(event_id#17) AND isnotnull(product_id#19))\n                                                +- FileScan csv [event_id#17,product_id#19] Batched: false, DataFilters: [isnotnull(event_id#17), isnotnull(product_id#19)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/data..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n",
+        "essais": [
+          {
+            "groupe": "petit-sale-0",
+            "duree_s": 0.613,
+            "shuffle_read_bytes": 55533,
+            "shuffle_write_bytes": 55533,
+            "taches_duree_ms": [
+              111,
+              113,
+              118,
+              121,
+              124,
+              127,
+              150,
+              151,
+              100,
+              102,
+              105,
+              107,
+              109,
+              112,
+              114,
+              117,
+              34,
+              34,
+              34,
+              34,
+              34,
+              42,
+              43,
+              43
+            ]
+          },
+          {
+            "groupe": "petit-sale-1",
+            "duree_s": 0.276,
+            "shuffle_read_bytes": 55533,
+            "shuffle_write_bytes": 55533,
+            "taches_duree_ms": [
+              35,
+              42,
+              45,
+              48,
+              52,
+              55,
+              58,
+              62,
+              54,
+              57,
+              59,
+              62,
+              64,
+              66,
+              69,
+              71,
+              19,
+              18,
+              26,
+              18,
+              19,
+              19,
+              27,
+              28
+            ]
+          },
+          {
+            "groupe": "petit-sale-2",
+            "duree_s": 0.291,
+            "shuffle_read_bytes": 55533,
+            "shuffle_write_bytes": 55533,
+            "taches_duree_ms": [
+              44,
+              47,
+              51,
+              53,
+              58,
+              61,
+              63,
+              67,
+              61,
+              65,
+              68,
+              71,
+              74,
+              76,
+              79,
+              81,
+              16,
+              16,
+              29,
+              16,
+              16,
+              16,
+              14,
+              28
+            ]
+          }
+        ]
+      },
+      "equivalence_agregation": true,
+      "jointure_reference": {
+        "durees_s": [
+          0.591,
+          0.267,
+          0.235
+        ],
+        "mediane_s": 0.267,
+        "plan_physique": "*(5) Project [product_id#19, categorie#72, count#855L]\n+- *(5) SortMergeJoin [product_id#19], [product_id#71], Inner\n   :- *(2) Sort [product_id#19 ASC NULLS FIRST], false, 0\n   :  +- *(2) HashAggregate(keys=[product_id#19], functions=[count(1)], output=[product_id#19, count#855L])\n   :     +- Exchange hashpartitioning(product_id#19, 8), ENSURE_REQUIREMENTS, [plan_id=662]\n   :        +- *(1) HashAggregate(keys=[product_id#19], functions=[partial_count(1)], output=[product_id#19, count#935L])\n   :           +- *(1) Filter isnotnull(product_id#19)\n   :              +- InMemoryTableScan [product_id#19], [isnotnull(product_id#19)]\n   :                    +- InMemoryRelation [event_id#17, product_id#19], StorageLevel(disk, memory, deserialized, 1 replicas)\n   :                          +- SortAggregate(key=[event_id#17], functions=[first(product_id#19, false)], output=[event_id#17, product_id#37])\n   :                             +- *(2) Sort [event_id#17 ASC NULLS FIRST], false, 0\n   :                                +- Exchange hashpartitioning(event_id#17, 8), ENSURE_REQUIREMENTS, [plan_id=701]\n   :                                   +- SortAggregate(key=[event_id#17], functions=[partial_first(product_id#19, false)], output=[event_id#17, first#40, valueSet#41])\n   :                                      +- *(1) Sort [event_id#17 ASC NULLS FIRST], false, 0\n   :                                         +- *(1) Filter (isnotnull(event_id#17) AND isnotnull(product_id#19))\n   :                                            +- FileScan csv [event_id#17,product_id#19] Batched: false, DataFilters: [isnotnull(event_id#17), isnotnull(product_id#19)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/data..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n   +- *(4) Sort [product_id#71 ASC NULLS FIRST], false, 0\n      +- Exchange hashpartitioning(product_id#71, 8), ENSURE_REQUIREMENTS, [plan_id=671]\n         +- *(3) Filter isnotnull(product_id#71)\n            +- InMemoryTableScan [product_id#71, categorie#72], [isnotnull(product_id#71)]\n                  +- InMemoryRelation [product_id#71, categorie#72], StorageLevel(disk, memory, deserialized, 1 replicas)\n                        +- FileScan csv [product_id#71,categorie#72] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/data..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,categorie:string>\n",
+        "essais": [
+          {
+            "groupe": "petit-jointure-0",
+            "duree_s": 0.591,
+            "shuffle_read_bytes": 10631,
+            "shuffle_write_bytes": 10631,
+            "taches_duree_ms": [
+              85,
+              88,
+              92,
+              95,
+              99,
+              103,
+              107,
+              110,
+              114,
+              120,
+              121,
+              121,
+              120,
+              121,
+              121,
+              121,
+              121
+            ]
+          },
+          {
+            "groupe": "petit-jointure-1",
+            "duree_s": 0.267,
+            "shuffle_read_bytes": 10631,
+            "shuffle_write_bytes": 10631,
+            "taches_duree_ms": [
+              38,
+              37,
+              42,
+              46,
+              51,
+              55,
+              59,
+              62,
+              67,
+              34,
+              33,
+              34,
+              33,
+              35,
+              35,
+              36,
+              33
+            ]
+          },
+          {
+            "groupe": "petit-jointure-2",
+            "duree_s": 0.235,
+            "shuffle_read_bytes": 10631,
+            "shuffle_write_bytes": 10631,
+            "taches_duree_ms": [
+              47,
+              49,
+              51,
+              62,
+              66,
+              70,
+              73,
+              70,
+              80,
+              25,
+              25,
+              24,
+              25,
+              25,
+              26,
+              24,
+              25
+            ]
+          }
+        ]
+      },
+      "jointure_broadcast": {
+        "durees_s": [
+          0.429,
+          0.226,
+          0.209
+        ],
+        "mediane_s": 0.226,
+        "plan_physique": "*(3) Project [product_id#19, categorie#72, count#1227L]\n+- *(3) BroadcastHashJoin [product_id#19], [product_id#71], Inner, BuildRight, false\n   :- *(3) HashAggregate(keys=[product_id#19], functions=[count(1)], output=[product_id#19, count#1227L])\n   :  +- Exchange hashpartitioning(product_id#19, 8), ENSURE_REQUIREMENTS, [plan_id=891]\n   :     +- *(1) HashAggregate(keys=[product_id#19], functions=[partial_count(1)], output=[product_id#19, count#1307L])\n   :        +- *(1) Filter isnotnull(product_id#19)\n   :           +- InMemoryTableScan [product_id#19], [isnotnull(product_id#19)]\n   :                 +- InMemoryRelation [event_id#17, product_id#19], StorageLevel(disk, memory, deserialized, 1 replicas)\n   :                       +- SortAggregate(key=[event_id#17], functions=[first(product_id#19, false)], output=[event_id#17, product_id#37])\n   :                          +- *(2) Sort [event_id#17 ASC NULLS FIRST], false, 0\n   :                             +- Exchange hashpartitioning(event_id#17, 8), ENSURE_REQUIREMENTS, [plan_id=923]\n   :                                +- SortAggregate(key=[event_id#17], functions=[partial_first(product_id#19, false)], output=[event_id#17, first#40, valueSet#41])\n   :                                   +- *(1) Sort [event_id#17 ASC NULLS FIRST], false, 0\n   :                                      +- *(1) Filter (isnotnull(event_id#17) AND isnotnull(product_id#19))\n   :                                         +- FileScan csv [event_id#17,product_id#19] Batched: false, DataFilters: [isnotnull(event_id#17), isnotnull(product_id#19)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/data..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n   +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=897]\n      +- *(2) Filter isnotnull(product_id#71)\n         +- InMemoryTableScan [product_id#71, categorie#72], [isnotnull(product_id#71)]\n               +- InMemoryRelation [product_id#71, categorie#72], StorageLevel(disk, memory, deserialized, 1 replicas)\n                     +- FileScan csv [product_id#71,categorie#72] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/data..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,categorie:string>\n",
+        "essais": [
+          {
+            "groupe": "petit-broadcast-0",
+            "duree_s": 0.429,
+            "shuffle_read_bytes": 9272,
+            "shuffle_write_bytes": 9272,
+            "taches_duree_ms": [
+              14,
+              47,
+              51,
+              56,
+              61,
+              73,
+              80,
+              80,
+              92,
+              35,
+              36,
+              37,
+              36,
+              37,
+              35,
+              35,
+              36
+            ]
+          },
+          {
+            "groupe": "petit-broadcast-1",
+            "duree_s": 0.226,
+            "shuffle_read_bytes": 9272,
+            "shuffle_write_bytes": 9272,
+            "taches_duree_ms": [
+              1,
+              50,
+              54,
+              57,
+              59,
+              61,
+              64,
+              68,
+              72,
+              14,
+              15,
+              14,
+              14,
+              15,
+              14,
+              16,
+              14
+            ]
+          },
+          {
+            "groupe": "petit-broadcast-2",
+            "duree_s": 0.209,
+            "shuffle_read_bytes": 9272,
+            "shuffle_write_bytes": 9272,
+            "taches_duree_ms": [
+              2,
+              35,
+              39,
+              45,
+              48,
+              52,
+              56,
+              59,
+              64,
+              16,
+              17,
+              16,
+              15,
+              17,
+              16,
+              17,
+              22
+            ]
+          }
+        ]
+      },
+      "equivalence_jointures": true
+    },
+    "normal": {
+      "lignes_dedup": 500000,
+      "agregation_reference": {
+        "durees_s": [
+          0.172,
+          0.162,
+          0.162
+        ],
+        "mediane_s": 0.162,
+        "plan_physique": "*(2) HashAggregate(keys=[product_id#1367], functions=[count(1)], output=[product_id#1367, count#1675L])\n+- Exchange hashpartitioning(product_id#1367, 8), ENSURE_REQUIREMENTS, [plan_id=1164]\n   +- *(1) HashAggregate(keys=[product_id#1367], functions=[partial_count(1)], output=[product_id#1367, count#1709L])\n      +- InMemoryTableScan [product_id#1367]\n            +- InMemoryRelation [event_id#1365, product_id#1367], StorageLevel(disk, memory, deserialized, 1 replicas)\n                  +- SortAggregate(key=[event_id#1365], functions=[first(product_id#1367, false)], output=[event_id#1365, product_id#1385])\n                     +- *(2) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n                        +- Exchange hashpartitioning(event_id#1365, 8), ENSURE_REQUIREMENTS, [plan_id=1181]\n                           +- SortAggregate(key=[event_id#1365], functions=[partial_first(product_id#1367, false)], output=[event_id#1365, first#1388, valueSet#1389])\n                              +- *(1) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n                                 +- *(1) Filter (isnotnull(event_id#1365) AND isnotnull(product_id#1367))\n                                    +- FileScan csv [event_id#1365,product_id#1367] Batched: false, DataFilters: [isnotnull(event_id#1365), isnotnull(product_id#1367)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n",
+        "essais": [
+          {
+            "groupe": "normal-groupby-0",
+            "duree_s": 0.172,
+            "shuffle_read_bytes": 91592,
+            "shuffle_write_bytes": 91592,
+            "taches_duree_ms": [
+              61,
+              64,
+              68,
+              71,
+              73,
+              76,
+              79,
+              81,
+              13,
+              14,
+              13,
+              13,
+              14,
+              25,
+              24,
+              25
+            ]
+          },
+          {
+            "groupe": "normal-groupby-1",
+            "duree_s": 0.162,
+            "shuffle_read_bytes": 91592,
+            "shuffle_write_bytes": 91592,
+            "taches_duree_ms": [
+              38,
+              41,
+              43,
+              46,
+              49,
+              52,
+              54,
+              59,
+              15,
+              15,
+              16,
+              15,
+              15,
+              15,
+              15,
+              16
+            ]
+          },
+          {
+            "groupe": "normal-groupby-2",
+            "duree_s": 0.162,
+            "shuffle_read_bytes": 91592,
+            "shuffle_write_bytes": 91592,
+            "taches_duree_ms": [
+              39,
+              41,
+              44,
+              47,
+              51,
+              53,
+              66,
+              70,
+              13,
+              12,
+              12,
+              12,
+              13,
+              14,
+              14,
+              14
+            ]
+          }
+        ]
+      },
+      "agregation_salee": {
+        "durees_s": [
+          0.498,
+          0.371,
+          0.312
+        ],
+        "mediane_s": 0.371,
+        "plan_physique": "*(3) HashAggregate(keys=[product_id#1367], functions=[sum(count#1886L)], output=[product_id#1367, count#1894L])\n+- Exchange hashpartitioning(product_id#1367, 8), ENSURE_REQUIREMENTS, [plan_id=1352]\n   +- *(2) HashAggregate(keys=[product_id#1367], functions=[partial_sum(count#1886L)], output=[product_id#1367, sum#1928L])\n      +- *(2) HashAggregate(keys=[product_id#1367, sel#1878L], functions=[count(1)], output=[product_id#1367, count#1886L])\n         +- Exchange hashpartitioning(product_id#1367, sel#1878L, 8), ENSURE_REQUIREMENTS, [plan_id=1347]\n            +- *(1) HashAggregate(keys=[product_id#1367, sel#1878L], functions=[partial_count(1)], output=[product_id#1367, sel#1878L, count#1930L])\n               +- *(1) Project [product_id#1367, pmod(xxhash64(event_id#1365, 42), 32) AS sel#1878L]\n                  +- InMemoryTableScan [event_id#1365, product_id#1367]\n                        +- InMemoryRelation [event_id#1365, product_id#1367], StorageLevel(disk, memory, deserialized, 1 replicas)\n                              +- SortAggregate(key=[event_id#1365], functions=[first(product_id#1367, false)], output=[event_id#1365, product_id#1385])\n                                 +- *(2) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n                                    +- Exchange hashpartitioning(event_id#1365, 8), ENSURE_REQUIREMENTS, [plan_id=1379]\n                                       +- SortAggregate(key=[event_id#1365], functions=[partial_first(product_id#1367, false)], output=[event_id#1365, first#1388, valueSet#1389])\n                                          +- *(1) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n                                             +- *(1) Filter (isnotnull(event_id#1365) AND isnotnull(product_id#1367))\n                                                +- FileScan csv [event_id#1365,product_id#1367] Batched: false, DataFilters: [isnotnull(event_id#1365), isnotnull(product_id#1367)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n",
+        "essais": [
+          {
+            "groupe": "normal-sale-0",
+            "duree_s": 0.498,
+            "shuffle_read_bytes": 2144732,
+            "shuffle_write_bytes": 2144732,
+            "taches_duree_ms": [
+              162,
+              165,
+              167,
+              170,
+              173,
+              176,
+              179,
+              182,
+              84,
+              95,
+              105,
+              110,
+              114,
+              138,
+              144,
+              148,
+              17,
+              18,
+              19,
+              18,
+              19,
+              18,
+              19,
+              20
+            ]
+          },
+          {
+            "groupe": "normal-sale-1",
+            "duree_s": 0.371,
+            "shuffle_read_bytes": 2144732,
+            "shuffle_write_bytes": 2144732,
+            "taches_duree_ms": [
+              109,
+              113,
+              117,
+              122,
+              126,
+              130,
+              134,
+              139,
+              88,
+              91,
+              94,
+              98,
+              101,
+              104,
+              107,
+              109,
+              13,
+              14,
+              13,
+              13,
+              13,
+              14,
+              13,
+              14
+            ]
+          },
+          {
+            "groupe": "normal-sale-2",
+            "duree_s": 0.312,
+            "shuffle_read_bytes": 2144732,
+            "shuffle_write_bytes": 2144732,
+            "taches_duree_ms": [
+              65,
+              71,
+              75,
+              80,
+              83,
+              87,
+              89,
+              93,
+              70,
+              75,
+              80,
+              84,
+              88,
+              91,
+              93,
+              97,
+              13,
+              13,
+              13,
+              13,
+              15,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      "equivalence_agregation": true,
+      "jointure_reference": {
+        "durees_s": [
+          0.273,
+          0.195,
+          0.194
+        ],
+        "mediane_s": 0.195,
+        "plan_physique": "*(5) Project [product_id#1367, categorie#1420, count#2203L]\n+- *(5) SortMergeJoin [product_id#1367], [product_id#1419], Inner\n   :- *(2) Sort [product_id#1367 ASC NULLS FIRST], false, 0\n   :  +- *(2) HashAggregate(keys=[product_id#1367], functions=[count(1)], output=[product_id#1367, count#2203L])\n   :     +- Exchange hashpartitioning(product_id#1367, 8), ENSURE_REQUIREMENTS, [plan_id=1591]\n   :        +- *(1) HashAggregate(keys=[product_id#1367], functions=[partial_count(1)], output=[product_id#1367, count#2283L])\n   :           +- *(1) Filter isnotnull(product_id#1367)\n   :              +- InMemoryTableScan [product_id#1367], [isnotnull(product_id#1367)]\n   :                    +- InMemoryRelation [event_id#1365, product_id#1367], StorageLevel(disk, memory, deserialized, 1 replicas)\n   :                          +- SortAggregate(key=[event_id#1365], functions=[first(product_id#1367, false)], output=[event_id#1365, product_id#1385])\n   :                             +- *(2) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n   :                                +- Exchange hashpartitioning(event_id#1365, 8), ENSURE_REQUIREMENTS, [plan_id=1630]\n   :                                   +- SortAggregate(key=[event_id#1365], functions=[partial_first(product_id#1367, false)], output=[event_id#1365, first#1388, valueSet#1389])\n   :                                      +- *(1) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n   :                                         +- *(1) Filter (isnotnull(event_id#1365) AND isnotnull(product_id#1367))\n   :                                            +- FileScan csv [event_id#1365,product_id#1367] Batched: false, DataFilters: [isnotnull(event_id#1365), isnotnull(product_id#1367)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n   +- *(4) Sort [product_id#1419 ASC NULLS FIRST], false, 0\n      +- Exchange hashpartitioning(product_id#1419, 8), ENSURE_REQUIREMENTS, [plan_id=1600]\n         +- *(3) Filter isnotnull(product_id#1419)\n            +- InMemoryTableScan [product_id#1419, categorie#1420], [isnotnull(product_id#1419)]\n                  +- InMemoryRelation [product_id#1419, categorie#1420], StorageLevel(disk, memory, deserialized, 1 replicas)\n                        +- FileScan csv [product_id#1419,categorie#1420] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,categorie:string>\n",
+        "essais": [
+          {
+            "groupe": "normal-jointure-0",
+            "duree_s": 0.273,
+            "shuffle_read_bytes": 101731,
+            "shuffle_write_bytes": 101731,
+            "taches_duree_ms": [
+              30,
+              70,
+              73,
+              97,
+              100,
+              105,
+              110,
+              114,
+              119,
+              36,
+              37,
+              36,
+              38,
+              38,
+              38,
+              38,
+              40
+            ]
+          },
+          {
+            "groupe": "normal-jointure-1",
+            "duree_s": 0.195,
+            "shuffle_read_bytes": 101731,
+            "shuffle_write_bytes": 101731,
+            "taches_duree_ms": [
+              28,
+              31,
+              32,
+              34,
+              36,
+              38,
+              39,
+              42,
+              47,
+              24,
+              23,
+              26,
+              25,
+              26,
+              25,
+              50,
+              51
+            ]
+          },
+          {
+            "groupe": "normal-jointure-2",
+            "duree_s": 0.194,
+            "shuffle_read_bytes": 101731,
+            "shuffle_write_bytes": 101731,
+            "taches_duree_ms": [
+              41,
+              39,
+              43,
+              46,
+              48,
+              51,
+              54,
+              56,
+              61,
+              21,
+              21,
+              21,
+              21,
+              22,
+              21,
+              23,
+              23
+            ]
+          }
+        ]
+      },
+      "jointure_broadcast": {
+        "durees_s": [
+          0.204,
+          0.138,
+          0.17
+        ],
+        "mediane_s": 0.17,
+        "plan_physique": "*(3) Project [product_id#1367, categorie#1420, count#2575L]\n+- *(3) BroadcastHashJoin [product_id#1367], [product_id#1419], Inner, BuildRight, false\n   :- *(3) HashAggregate(keys=[product_id#1367], functions=[count(1)], output=[product_id#1367, count#2575L])\n   :  +- Exchange hashpartitioning(product_id#1367, 8), ENSURE_REQUIREMENTS, [plan_id=1820]\n   :     +- *(1) HashAggregate(keys=[product_id#1367], functions=[partial_count(1)], output=[product_id#1367, count#2655L])\n   :        +- *(1) Filter isnotnull(product_id#1367)\n   :           +- InMemoryTableScan [product_id#1367], [isnotnull(product_id#1367)]\n   :                 +- InMemoryRelation [event_id#1365, product_id#1367], StorageLevel(disk, memory, deserialized, 1 replicas)\n   :                       +- SortAggregate(key=[event_id#1365], functions=[first(product_id#1367, false)], output=[event_id#1365, product_id#1385])\n   :                          +- *(2) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n   :                             +- Exchange hashpartitioning(event_id#1365, 8), ENSURE_REQUIREMENTS, [plan_id=1852]\n   :                                +- SortAggregate(key=[event_id#1365], functions=[partial_first(product_id#1367, false)], output=[event_id#1365, first#1388, valueSet#1389])\n   :                                   +- *(1) Sort [event_id#1365 ASC NULLS FIRST], false, 0\n   :                                      +- *(1) Filter (isnotnull(event_id#1365) AND isnotnull(product_id#1367))\n   :                                         +- FileScan csv [event_id#1365,product_id#1367] Batched: false, DataFilters: [isnotnull(event_id#1365), isnotnull(product_id#1367)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n   +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1826]\n      +- *(2) Filter isnotnull(product_id#1419)\n         +- InMemoryTableScan [product_id#1419, categorie#1420], [isnotnull(product_id#1419)]\n               +- InMemoryRelation [product_id#1419, categorie#1420], StorageLevel(disk, memory, deserialized, 1 replicas)\n                     +- FileScan csv [product_id#1419,categorie#1420] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,categorie:string>\n",
+        "essais": [
+          {
+            "groupe": "normal-broadcast-0",
+            "duree_s": 0.204,
+            "shuffle_read_bytes": 91592,
+            "shuffle_write_bytes": 91592,
+            "taches_duree_ms": [
+              2,
+              59,
+              62,
+              64,
+              67,
+              69,
+              71,
+              73,
+              76,
+              16,
+              16,
+              16,
+              15,
+              16,
+              16,
+              18,
+              17
+            ]
+          },
+          {
+            "groupe": "normal-broadcast-1",
+            "duree_s": 0.138,
+            "shuffle_read_bytes": 91592,
+            "shuffle_write_bytes": 91592,
+            "taches_duree_ms": [
+              2,
+              30,
+              31,
+              33,
+              35,
+              37,
+              38,
+              39,
+              41,
+              20,
+              21,
+              21,
+              21,
+              21,
+              22,
+              20,
+              22
+            ]
+          },
+          {
+            "groupe": "normal-broadcast-2",
+            "duree_s": 0.17,
+            "shuffle_read_bytes": 91592,
+            "shuffle_write_bytes": 91592,
+            "taches_duree_ms": [
+              2,
+              33,
+              35,
+              39,
+              42,
+              44,
+              46,
+              49,
+              51,
+              12,
+              12,
+              12,
+              13,
+              12,
+              12,
+              12,
+              14
+            ]
+          }
+        ]
+      },
+      "equivalence_jointures": true
+    },
+    "skew": {
+      "lignes_dedup": 500000,
+      "agregation_reference": {
+        "durees_s": [
+          0.097,
+          0.081,
+          0.089
+        ],
+        "mediane_s": 0.089,
+        "plan_physique": "*(2) HashAggregate(keys=[product_id#2715], functions=[count(1)], output=[product_id#2715, count#3023L])\n+- Exchange hashpartitioning(product_id#2715, 8), ENSURE_REQUIREMENTS, [plan_id=2093]\n   +- *(1) HashAggregate(keys=[product_id#2715], functions=[partial_count(1)], output=[product_id#2715, count#3057L])\n      +- InMemoryTableScan [product_id#2715]\n            +- InMemoryRelation [event_id#2713, product_id#2715], StorageLevel(disk, memory, deserialized, 1 replicas)\n                  +- SortAggregate(key=[event_id#2713], functions=[first(product_id#2715, false)], output=[event_id#2713, product_id#2733])\n                     +- *(2) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n                        +- Exchange hashpartitioning(event_id#2713, 8), ENSURE_REQUIREMENTS, [plan_id=2110]\n                           +- SortAggregate(key=[event_id#2713], functions=[partial_first(product_id#2715, false)], output=[event_id#2713, first#2736, valueSet#2737])\n                              +- *(1) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n                                 +- *(1) Filter (isnotnull(event_id#2713) AND isnotnull(product_id#2715))\n                                    +- FileScan csv [event_id#2713,product_id#2715] Batched: false, DataFilters: [isnotnull(event_id#2713), isnotnull(product_id#2715)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n",
+        "essais": [
+          {
+            "groupe": "skew-groupby-0",
+            "duree_s": 0.097,
+            "shuffle_read_bytes": 87130,
+            "shuffle_write_bytes": 87130,
+            "taches_duree_ms": [
+              26,
+              27,
+              29,
+              30,
+              31,
+              33,
+              34,
+              36,
+              12,
+              13,
+              7,
+              12,
+              7,
+              15,
+              16,
+              16
+            ]
+          },
+          {
+            "groupe": "skew-groupby-1",
+            "duree_s": 0.081,
+            "shuffle_read_bytes": 87130,
+            "shuffle_write_bytes": 87130,
+            "taches_duree_ms": [
+              24,
+              26,
+              27,
+              28,
+              30,
+              31,
+              32,
+              34,
+              8,
+              8,
+              8,
+              9,
+              9,
+              8,
+              9,
+              10
+            ]
+          },
+          {
+            "groupe": "skew-groupby-2",
+            "duree_s": 0.089,
+            "shuffle_read_bytes": 87130,
+            "shuffle_write_bytes": 87130,
+            "taches_duree_ms": [
+              26,
+              28,
+              30,
+              37,
+              39,
+              40,
+              42,
+              43,
+              7,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              9
+            ]
+          }
+        ]
+      },
+      "agregation_salee": {
+        "durees_s": [
+          0.214,
+          0.181,
+          0.174
+        ],
+        "mediane_s": 0.181,
+        "plan_physique": "*(3) HashAggregate(keys=[product_id#2715], functions=[sum(count#3234L)], output=[product_id#2715, count#3242L])\n+- Exchange hashpartitioning(product_id#2715, 8), ENSURE_REQUIREMENTS, [plan_id=2281]\n   +- *(2) HashAggregate(keys=[product_id#2715], functions=[partial_sum(count#3234L)], output=[product_id#2715, sum#3276L])\n      +- *(2) HashAggregate(keys=[product_id#2715, sel#3226L], functions=[count(1)], output=[product_id#2715, count#3234L])\n         +- Exchange hashpartitioning(product_id#2715, sel#3226L, 8), ENSURE_REQUIREMENTS, [plan_id=2276]\n            +- *(1) HashAggregate(keys=[product_id#2715, sel#3226L], functions=[partial_count(1)], output=[product_id#2715, sel#3226L, count#3278L])\n               +- *(1) Project [product_id#2715, pmod(xxhash64(event_id#2713, 42), 32) AS sel#3226L]\n                  +- InMemoryTableScan [event_id#2713, product_id#2715]\n                        +- InMemoryRelation [event_id#2713, product_id#2715], StorageLevel(disk, memory, deserialized, 1 replicas)\n                              +- SortAggregate(key=[event_id#2713], functions=[first(product_id#2715, false)], output=[event_id#2713, product_id#2733])\n                                 +- *(2) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n                                    +- Exchange hashpartitioning(event_id#2713, 8), ENSURE_REQUIREMENTS, [plan_id=2308]\n                                       +- SortAggregate(key=[event_id#2713], functions=[partial_first(product_id#2715, false)], output=[event_id#2713, first#2736, valueSet#2737])\n                                          +- *(1) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n                                             +- *(1) Filter (isnotnull(event_id#2713) AND isnotnull(product_id#2715))\n                                                +- FileScan csv [event_id#2713,product_id#2715] Batched: false, DataFilters: [isnotnull(event_id#2713), isnotnull(product_id#2715)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n",
+        "essais": [
+          {
+            "groupe": "skew-sale-0",
+            "duree_s": 0.214,
+            "shuffle_read_bytes": 1668629,
+            "shuffle_write_bytes": 1668629,
+            "taches_duree_ms": [
+              44,
+              47,
+              49,
+              52,
+              54,
+              55,
+              57,
+              59,
+              50,
+              52,
+              54,
+              56,
+              59,
+              61,
+              63,
+              64,
+              11,
+              11,
+              12,
+              12,
+              12,
+              12,
+              12,
+              13
+            ]
+          },
+          {
+            "groupe": "skew-sale-1",
+            "duree_s": 0.181,
+            "shuffle_read_bytes": 1668629,
+            "shuffle_write_bytes": 1668629,
+            "taches_duree_ms": [
+              39,
+              41,
+              44,
+              47,
+              48,
+              50,
+              51,
+              53,
+              33,
+              35,
+              36,
+              37,
+              39,
+              40,
+              42,
+              43,
+              9,
+              9,
+              9,
+              9,
+              10,
+              10,
+              10,
+              11
+            ]
+          },
+          {
+            "groupe": "skew-sale-2",
+            "duree_s": 0.174,
+            "shuffle_read_bytes": 1668629,
+            "shuffle_write_bytes": 1668629,
+            "taches_duree_ms": [
+              37,
+              39,
+              41,
+              43,
+              45,
+              46,
+              47,
+              49,
+              40,
+              42,
+              44,
+              45,
+              47,
+              49,
+              50,
+              52,
+              7,
+              8,
+              8,
+              7,
+              9,
+              9,
+              9,
+              9
+            ]
+          }
+        ]
+      },
+      "equivalence_agregation": true,
+      "jointure_reference": {
+        "durees_s": [
+          0.121,
+          0.139,
+          0.12
+        ],
+        "mediane_s": 0.121,
+        "plan_physique": "*(5) Project [product_id#2715, categorie#2768, count#3551L]\n+- *(5) SortMergeJoin [product_id#2715], [product_id#2767], Inner\n   :- *(2) Sort [product_id#2715 ASC NULLS FIRST], false, 0\n   :  +- *(2) HashAggregate(keys=[product_id#2715], functions=[count(1)], output=[product_id#2715, count#3551L])\n   :     +- Exchange hashpartitioning(product_id#2715, 8), ENSURE_REQUIREMENTS, [plan_id=2520]\n   :        +- *(1) HashAggregate(keys=[product_id#2715], functions=[partial_count(1)], output=[product_id#2715, count#3631L])\n   :           +- *(1) Filter isnotnull(product_id#2715)\n   :              +- InMemoryTableScan [product_id#2715], [isnotnull(product_id#2715)]\n   :                    +- InMemoryRelation [event_id#2713, product_id#2715], StorageLevel(disk, memory, deserialized, 1 replicas)\n   :                          +- SortAggregate(key=[event_id#2713], functions=[first(product_id#2715, false)], output=[event_id#2713, product_id#2733])\n   :                             +- *(2) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n   :                                +- Exchange hashpartitioning(event_id#2713, 8), ENSURE_REQUIREMENTS, [plan_id=2559]\n   :                                   +- SortAggregate(key=[event_id#2713], functions=[partial_first(product_id#2715, false)], output=[event_id#2713, first#2736, valueSet#2737])\n   :                                      +- *(1) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n   :                                         +- *(1) Filter (isnotnull(event_id#2713) AND isnotnull(product_id#2715))\n   :                                            +- FileScan csv [event_id#2713,product_id#2715] Batched: false, DataFilters: [isnotnull(event_id#2713), isnotnull(product_id#2715)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n   +- *(4) Sort [product_id#2767 ASC NULLS FIRST], false, 0\n      +- Exchange hashpartitioning(product_id#2767, 8), ENSURE_REQUIREMENTS, [plan_id=2529]\n         +- *(3) Filter isnotnull(product_id#2767)\n            +- InMemoryTableScan [product_id#2767, categorie#2768], [isnotnull(product_id#2767)]\n                  +- InMemoryRelation [product_id#2767, categorie#2768], StorageLevel(disk, memory, deserialized, 1 replicas)\n                        +- FileScan csv [product_id#2767,categorie#2768] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,categorie:string>\n",
+        "essais": [
+          {
+            "groupe": "skew-jointure-0",
+            "duree_s": 0.121,
+            "shuffle_read_bytes": 97269,
+            "shuffle_write_bytes": 97269,
+            "taches_duree_ms": [
+              29,
+              31,
+              33,
+              35,
+              37,
+              38,
+              39,
+              41,
+              43,
+              12,
+              12,
+              13,
+              14,
+              14,
+              14,
+              15,
+              15
+            ]
+          },
+          {
+            "groupe": "skew-jointure-1",
+            "duree_s": 0.139,
+            "shuffle_read_bytes": 97269,
+            "shuffle_write_bytes": 97269,
+            "taches_duree_ms": [
+              26,
+              29,
+              31,
+              32,
+              33,
+              35,
+              36,
+              38,
+              39,
+              21,
+              21,
+              21,
+              21,
+              21,
+              23,
+              23,
+              25
+            ]
+          },
+          {
+            "groupe": "skew-jointure-2",
+            "duree_s": 0.12,
+            "shuffle_read_bytes": 97269,
+            "shuffle_write_bytes": 97269,
+            "taches_duree_ms": [
+              29,
+              32,
+              34,
+              35,
+              37,
+              38,
+              40,
+              42,
+              43,
+              23,
+              14,
+              13,
+              14,
+              23,
+              23,
+              14,
+              24
+            ]
+          }
+        ]
+      },
+      "jointure_broadcast": {
+        "durees_s": [
+          0.102,
+          0.136,
+          0.122
+        ],
+        "mediane_s": 0.122,
+        "plan_physique": "*(3) Project [product_id#2715, categorie#2768, count#3923L]\n+- *(3) BroadcastHashJoin [product_id#2715], [product_id#2767], Inner, BuildRight, false\n   :- *(3) HashAggregate(keys=[product_id#2715], functions=[count(1)], output=[product_id#2715, count#3923L])\n   :  +- Exchange hashpartitioning(product_id#2715, 8), ENSURE_REQUIREMENTS, [plan_id=2749]\n   :     +- *(1) HashAggregate(keys=[product_id#2715], functions=[partial_count(1)], output=[product_id#2715, count#4003L])\n   :        +- *(1) Filter isnotnull(product_id#2715)\n   :           +- InMemoryTableScan [product_id#2715], [isnotnull(product_id#2715)]\n   :                 +- InMemoryRelation [event_id#2713, product_id#2715], StorageLevel(disk, memory, deserialized, 1 replicas)\n   :                       +- SortAggregate(key=[event_id#2713], functions=[first(product_id#2715, false)], output=[event_id#2713, product_id#2733])\n   :                          +- *(2) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n   :                             +- Exchange hashpartitioning(event_id#2713, 8), ENSURE_REQUIREMENTS, [plan_id=2781]\n   :                                +- SortAggregate(key=[event_id#2713], functions=[partial_first(product_id#2715, false)], output=[event_id#2713, first#2736, valueSet#2737])\n   :                                   +- *(1) Sort [event_id#2713 ASC NULLS FIRST], false, 0\n   :                                      +- *(1) Filter (isnotnull(event_id#2713) AND isnotnull(product_id#2715))\n   :                                         +- FileScan csv [event_id#2713,product_id#2715] Batched: false, DataFilters: [isnotnull(event_id#2713), isnotnull(product_id#2715)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [IsNotNull(event_id), IsNotNull(product_id)], ReadSchema: struct<event_id:string,product_id:string>\n   +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2755]\n      +- *(2) Filter isnotnull(product_id#2767)\n         +- InMemoryTableScan [product_id#2767, categorie#2768], [isnotnull(product_id#2767)]\n               +- InMemoryRelation [product_id#2767, categorie#2768], StorageLevel(disk, memory, deserialized, 1 replicas)\n                     +- FileScan csv [product_id#2767,categorie#2768] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Mathis/SupdeVinci/Master2/données distribué/Projet_final/donn..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,categorie:string>\n",
+        "essais": [
+          {
+            "groupe": "skew-broadcast-0",
+            "duree_s": 0.102,
+            "shuffle_read_bytes": 87130,
+            "shuffle_write_bytes": 87130,
+            "taches_duree_ms": [
+              1,
+              26,
+              27,
+              29,
+              30,
+              31,
+              33,
+              34,
+              36,
+              7,
+              7,
+              7,
+              7,
+              8,
+              8,
+              8,
+              9
+            ]
+          },
+          {
+            "groupe": "skew-broadcast-1",
+            "duree_s": 0.136,
+            "shuffle_read_bytes": 87130,
+            "shuffle_write_bytes": 87130,
+            "taches_duree_ms": [
+              1,
+              26,
+              28,
+              29,
+              32,
+              33,
+              35,
+              36,
+              37,
+              8,
+              8,
+              8,
+              8,
+              9,
+              9,
+              9,
+              10
+            ]
+          },
+          {
+            "groupe": "skew-broadcast-2",
+            "duree_s": 0.122,
+            "shuffle_read_bytes": 87130,
+            "shuffle_write_bytes": 87130,
+            "taches_duree_ms": [
+              1,
+              27,
+              28,
+              29,
+              31,
+              32,
+              33,
+              35,
+              37,
+              11,
+              12,
+              11,
+              12,
+              13,
+              11,
+              12,
+              12
+            ]
+          }
+        ]
+      },
+      "equivalence_jointures": true
+    }
+  }
+}

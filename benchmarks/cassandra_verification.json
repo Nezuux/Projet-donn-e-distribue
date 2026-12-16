@@ -1,0 +1,8 @@
+{
+  "keyspace": "ecommerce_charge_01",
+  "attendu": 497500,
+  "comptes": {
+    "interactions_by_user": 497500,
+    "interactions_by_product": 497500
+  }
+}

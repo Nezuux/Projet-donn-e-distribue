@@ -1,0 +1,10 @@
+{
+  "keyspace": "ecommerce_test_silver",
+  "fichiers": [
+    "data\\k8s-smoke\\donnees_brutes\\interactions.csv"
+  ],
+  "lignes_lues": 5087,
+  "lignes_invalides": 25,
+  "lignes_acceptees_avec_doublons": 5062,
+  "limite": null
+}

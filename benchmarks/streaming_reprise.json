@@ -1,0 +1,157 @@
+{
+  "production": [
+    {
+      "phase": "premier",
+      "debit_vise_clics_s": 20,
+      "duree_visee_s": 10,
+      "duree_reelle_s": 10.016,
+      "clics_uniques_valides": 200,
+      "paiements_uniques_valides": 20,
+      "doublons": 40,
+      "messages_envoyes": 281,
+      "clics_par_seconde": 19.97
+    },
+    {
+      "phase": "second",
+      "debit_vise_clics_s": 100,
+      "duree_visee_s": 10,
+      "duree_reelle_s": 10.0,
+      "clics_uniques_valides": 1000,
+      "paiements_uniques_valides": 100,
+      "doublons": 200,
+      "messages_envoyes": 1401,
+      "clics_par_seconde": 100.0
+    },
+    {
+      "phase": "cloture",
+      "debit_vise_clics_s": 20,
+      "duree_visee_s": 10,
+      "duree_reelle_s": 0.031,
+      "clics_uniques_valides": 0,
+      "paiements_uniques_valides": 0,
+      "doublons": 0,
+      "messages_envoyes": 2,
+      "clics_par_seconde": 0.0
+    },
+    {
+      "phase": "tardif",
+      "debit_vise_clics_s": 20,
+      "duree_visee_s": 10,
+      "duree_reelle_s": 0.032,
+      "clics_uniques_valides": 0,
+      "paiements_uniques_valides": 0,
+      "doublons": 0,
+      "messages_envoyes": 2,
+      "clics_par_seconde": 0.0
+    }
+  ],
+  "watermark": "10 seconds (test uniquement)",
+  "definition_latence": "Horodatage du commit Delta moins la dernière publication de chaque agrégat ; cette mesure inclut une éventuelle interruption et l'attente de fermeture des fenêtres.",
+  "agregats": {
+    "clicks_1min": {
+      "attendu": 1200,
+      "obtenu": 1200,
+      "groupes": 10,
+      "doublons_de_groupes": 0,
+      "latence_mediane_s": 594.602,
+      "latence_min_s": 407.299,
+      "latence_max_s": 781.902
+    },
+    "payments_5min": {
+      "attendu": 120,
+      "obtenu": 120,
+      "groupes": 2,
+      "doublons_de_groupes": 0,
+      "latence_mediane_s": 594.611,
+      "latence_min_s": 407.3,
+      "latence_max_s": 781.923,
+      "montant_valide": "1200.00"
+    }
+  },
+  "progression": {
+    "clicks_delta": {
+      "nombre_executions": 2,
+      "messages_lus": 1686,
+      "evenements_trop_tardifs_rejetes": 1,
+      "micro_lots_non_vides": [
+        {
+          "batch_id": 1,
+          "timestamp": "2026-12-16T14:49:25.001Z",
+          "lignes": 84,
+          "debit_traite_lignes_s": 9.26,
+          "duree_ms": 9075
+        },
+        {
+          "batch_id": 2,
+          "timestamp": "2026-12-16T14:49:34.077Z",
+          "lignes": 197,
+          "debit_traite_lignes_s": 35.96,
+          "duree_ms": 5478
+        },
+        {
+          "batch_id": 4,
+          "timestamp": "2026-12-16T15:02:12.983Z",
+          "lignes": 1401,
+          "debit_traite_lignes_s": 94.94,
+          "duree_ms": 14754
+        },
+        {
+          "batch_id": 6,
+          "timestamp": "2026-12-16T15:08:00.001Z",
+          "lignes": 2,
+          "debit_traite_lignes_s": 0.4,
+          "duree_ms": 5041
+        },
+        {
+          "batch_id": 8,
+          "timestamp": "2026-12-16T15:12:20.001Z",
+          "lignes": 2,
+          "debit_traite_lignes_s": 0.42,
+          "duree_ms": 4778
+        }
+      ]
+    },
+    "payments_delta": {
+      "nombre_executions": 2,
+      "messages_lus": 1686,
+      "evenements_trop_tardifs_rejetes": 1,
+      "micro_lots_non_vides": [
+        {
+          "batch_id": 1,
+          "timestamp": "2026-12-16T14:49:25.001Z",
+          "lignes": 84,
+          "debit_traite_lignes_s": 9.24,
+          "duree_ms": 9094
+        },
+        {
+          "batch_id": 2,
+          "timestamp": "2026-12-16T14:49:34.096Z",
+          "lignes": 197,
+          "debit_traite_lignes_s": 35.66,
+          "duree_ms": 5523
+        },
+        {
+          "batch_id": 4,
+          "timestamp": "2026-12-16T15:02:13.138Z",
+          "lignes": 1401,
+          "debit_traite_lignes_s": 96.01,
+          "duree_ms": 14591
+        },
+        {
+          "batch_id": 6,
+          "timestamp": "2026-12-16T15:08:00.001Z",
+          "lignes": 2,
+          "debit_traite_lignes_s": 0.4,
+          "duree_ms": 5041
+        },
+        {
+          "batch_id": 8,
+          "timestamp": "2026-12-16T15:12:20.001Z",
+          "lignes": 2,
+          "debit_traite_lignes_s": 0.42,
+          "duree_ms": 4801
+        }
+      ]
+    }
+  }
+}

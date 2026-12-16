@@ -1,0 +1,13 @@
+{
+  "table": "data/demonstration_version",
+  "essai": "8c4cd6e54e284813b68d578cc8ec4ce4",
+  "version_anterieure": 0,
+  "valeurs_anterieures": [
+    1
+  ],
+  "version_recente": 1,
+  "valeurs_recentes": [
+    1,
+    2
+  ]
+}

@@ -1,0 +1,22 @@
+services:
+  redpanda-test:
+    image: redpandadata/redpanda:v24.1.9
+    command:
+      - redpanda
+      - start
+      - --smp
+      - "1"
+      - --overprovisioned
+      - --node-id
+      - "0"
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://127.0.0.1:19092
+    ports:
+      - "127.0.0.1:19092:9092"
+    volumes:
+      - redpanda_test_data:/var/lib/redpanda/data
+
+volumes:
+  redpanda_test_data:
